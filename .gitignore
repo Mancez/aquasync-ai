@@ -1,0 +1,15 @@
+# Arduino / PlatformIO build output
+build/
+.pio/
+*.bin
+*.elf
+
+# Local secrets: never commit real Wi-Fi or tokens
+secrets.h
+*.local.ino
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

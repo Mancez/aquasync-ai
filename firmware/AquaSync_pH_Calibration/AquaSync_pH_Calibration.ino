@@ -8,15 +8,15 @@
      - Shows live millivolts, and whether the reading is STABLE
      - Captures your pH 6.86 and pH 4.01 buffer readings
      - Checks the result against the pH 9.18 buffer
-     - Prints the two lines to paste into AquaSync_ESP32.ino
+     - Prints the two lines to paste into AquaSync_ESP32_v2.ino
 
    How to use
-     1. Upload this sketch (Wi-Fi and Blynk are not needed).
+     1. Upload this sketch (Wi-Fi is not needed).
      2. Serial Monitor: 115200 baud, line ending "Newline".
      3. Probe in pH 6.86 buffer -> wait for STABLE -> type 7, Enter
      4. Rinse -> probe in pH 4.01 -> wait for STABLE -> type 4, Enter
      5. Rinse -> probe in pH 9.18 -> wait for STABLE -> type 9, Enter
-     6. Copy the two printed lines into section 3 of AquaSync_ESP32.ino
+     6. Copy the two printed lines into section 3 of AquaSync_ESP32_v2.ino
         and upload the main code again.
 
    Commands:  7 = capture 6.86   4 = capture 4.01   9 = check with 9.18
@@ -26,7 +26,7 @@
   ============================================================
 */
 
-// ---------- pins (same as AquaSync_ESP32 v1.2) ----------
+// ---------- pins (same as AquaSync_ESP32_v2) ----------
 const int  PIN_PH   = 35;   // pH board Po -> 10k/20k divider -> D35
 const int  PIN_ACID = 2;    // relay IN1 (held off)
 const int  PIN_BASE = 4;    // relay IN2 (held off)
@@ -129,7 +129,7 @@ void printResult() {
   }
 
   Serial.println();
-  Serial.println(F("Copy these two lines into section 3 of AquaSync_ESP32.ino:"));
+  Serial.println(F("Copy these two lines into section 3 of AquaSync_ESP32_v2.ino:"));
   Serial.println(F("------------------------------------------"));
   Serial.printf("float PH_MV_AT_686 = %.1f;   // pH 6.86 buffer\n", mvMid);
   Serial.printf("float PH_MV_AT_401 = %.1f;   // pH 4.01 buffer\n", mvLow);

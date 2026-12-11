@@ -1,80 +1,215 @@
+<div align="center">
+
 # AquaSync AI
 
-**Low-cost, AI-controlled wastewater neutralisation and aeration for small factories.**
+**Adaptive pH neutralisation and aeration controller for small-factory wastewater**
+
+[![Firmware CI](https://github.com/Mancez/aquasync-ai/actions/workflows/firmware-ci.yml/badge.svg)](https://github.com/Mancez/aquasync-ai/actions/workflows/firmware-ci.yml)
+![Platform](https://img.shields.io/badge/platform-ESP32-1f6feb)
+![Framework](https://img.shields.io/badge/framework-Arduino-00979D)
+![Dependencies](https://img.shields.io/badge/external%20libraries-none-2ea44f)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+[**Website**](https://Mancez.github.io/aquasync-ai/) ·
+[**Live dashboard demo**](https://Mancez.github.io/aquasync-ai/dashboard/) ·
+[**Poster**](AquaSync_AI_Poster_A1.pdf) ·
+[**Cost model**](AquaSync_ROI_Model.xlsx) ·
+[**Concept video**](media/AquaSync_AI_Concept_Demo.mp4)
+
 AIMS Student Symposium 2026 · Group 4 · International Islamic University Malaysia (IIUM)
 
-Small factories (textile dyeing, metal finishing, food processing) must neutralise their wastewater before it reaches the drain or river. Most still dose chemicals by eye. AquaSync AI replaces the guesswork: an ESP32 reads pH and turbidity, learns how each tank responds to a dose, and drives two dosing pumps and an aerator. It stops itself on faults, and a person always has the final say.
+</div>
+
+---
+
+## Table of contents
+
+- [The problem](#the-problem)
+- [The solution](#the-solution)
+- [Architecture](#architecture)
+- [How the control works](#how-the-control-works)
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Repository structure](#repository-structure)
+- [Documentation](#documentation)
+- [Results](#results)
+- [Roadmap](#roadmap)
+- [Team](#team)
+
+## The problem
+
+Malaysian factories must keep effluent within **pH 5.5–9.0** (Environmental Quality (Industrial Effluent) Regulations 2009, Standard B). Polluting a river can now bring a fine of up to **RM 10 million** and mandatory jail. Large plants use industrial PLC dosing systems, but most **small and medium factories** (dye houses, metal finishers, food processors) still dose acid and base **by hand**. That wastes chemical, overshoots, and risks non-compliance.
+
+> AquaSync AI treats **industrial process wastewater**, not domestic sewage.
+
+## The solution
+
+A low-cost ESP32 controller that sits on the factory's neutralisation tank and:
+
+1. **Measures** pH and turbidity continuously.
+2. **Doses** acid or base in short, measured pulses, then **learns** how this tank responds.
+3. **Aerates** only as hard as the water needs, based on turbidity.
+4. **Stops itself** on any fault and tells the operator in plain language.
+5. **Keeps a person in control** through its own Wi-Fi dashboard. No internet, app or subscription needed.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph SENSE["Sense"]
+        PH["pH probe<br/>PH-4502C"]
+        TU["Turbidity<br/>sensor"]
+    end
+    subgraph DECIDE["Decide · ESP32"]
+        F["Filter +<br/>validate"]
+        C["Adaptive dosing<br/>state machine"]
+        A["Turbidity →<br/>aeration"]
+        S["Safety<br/>supervisor"]
+    end
+    subgraph ACT["Act"]
+        P1["Acid pump"]
+        P2["Base pump"]
+        AE["Aerator (PWM)"]
+    end
+    W["Web dashboard<br/>192.168.4.1"]
+    PH --> F
+    TU --> F
+    F --> C
+    F --> A
+    C --> P1
+    C --> P2
+    A --> AE
+    S -. stop .-> C
+    S -. stop .-> AE
+    W <-->|JSON API| C
+```
+
+Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) covers the hardware block diagram, pin map, firmware modules, network and the layered safety design.
+
+## How the control works
+
+```mermaid
+stateDiagram-v2
+    direction LR
+    [*] --> IDLE
+    IDLE --> DOSING: pH outside band
+    DOSING --> MIXING: pulse done (0.4–3 s)
+    MIXING --> IDLE: after 10 s, learn gain
+    MIXING --> FAULT: 3 pulses, no response
+    IDLE --> FAULT: 90 s/h limit
+    FAULT --> IDLE: operator acknowledges
+```
+
+```
+pulse (s) = clamp( |target − pH| / gain × 0.6 , 0.4 , 3.0 )
+gain      = 0.7 × gain + 0.3 × (ΔpH / pulse)        ← learned on site, saved to flash
+aerator   = 30 % + 70 % × turbidity load
+```
+
+Step-by-step flows, a worked example, fault handling and operator procedures: [docs/WORKFLOW.md](docs/WORKFLOW.md).
+
+## Features
 
 | | |
 |---|---|
-| 🌐 **Website** | `https://<your-username>.github.io/aquasync-ai/` |
-| 📊 **Dashboard (demo mode)** | `https://<your-username>.github.io/aquasync-ai/dashboard/` |
-| 🎬 **Concept video** | [`media/AquaSync_AI_Concept_Demo.mp4`](media/AquaSync_AI_Concept_Demo.mp4) |
-| 🖨️ **A1 poster** | [`AquaSync_AI_Poster_A1.pdf`](AquaSync_AI_Poster_A1.pdf) |
-| 📈 **Cost model** | [`AquaSync_ROI_Model.xlsx`](AquaSync_ROI_Model.xlsx) |
+| **Adaptive dosing** | Pulse-and-measure control that learns each tank's buffering. No manual tuning |
+| **Smart aeration** | Aerator speed follows turbidity, from 30 % for clear water to 100 % for very cloudy water |
+| **Layered safety** | Hardware e-stop, sensor validation, 3 s pulse cap, 90 s/h dose cap, no-response fault |
+| **Local dashboard** | Live pH, turbidity, pumps, trend chart, plain-language event log, manual control |
+| **Works offline** | Own Wi-Fi network (`AquaSync-AI`). Optional join to a phone hotspot (`aquasync.local`) |
+| **Open API** | JSON over HTTP for logging or SCADA integration ([docs/API.md](docs/API.md)) |
+| **Zero dependencies** | Uses only the ESP32 Arduino core. Remembers settings across power cuts |
 
-## How it works
+## Quick start
 
-```
- pH probe ─┐                         ┌─► Acid pump  (relay, D2)
-           ├─► ESP32 + AI ─► relays ─┼─► Base pump  (relay, D4)
- Turbidity ┘   (validate, decide)    └─► Aerator    (MOSFET PWM, D13)
-                    │
-                    └─► Own Wi-Fi dashboard (http://192.168.4.1) · manual mode · emergency stop
-```
+**Try the dashboard now (no hardware needed):** open the [live demo](https://Mancez.github.io/aquasync-ai/dashboard/). It runs a simulator of the same control logic.
 
-1. **Measure** pH (D35) and turbidity (D34) every 200 ms, median-filtered.
-2. **Think**: if pH is outside the band (default 6.5–8.5), size a pulse from the **learned gain** (pH change per second of pumping).
-3. **Dose** one short pulse (0.4–3 s), then wait 10 s for mixing.
-4. **Check** how far pH moved and update the gain. Three pulses with no response trigger a fault and stop dosing.
+**Run it on hardware:**
 
-The aerator speed follows turbidity (30% for clear water, up to 100% for dirty water). Hard limits apply throughout: 90 s of pumping per hour, an emergency stop, and sensor-loss detection.
-
-## Repository
-
-```
-index.html                 Project website (GitHub Pages root)
-journal/                   Build photos used on the website
-dashboard/index.html       Control dashboard (runs in demo mode when not on the ESP32)
-firmware/
-  AquaSync_ESP32_v2/       Main firmware: control logic + built-in web dashboard (no Blynk)
-  AquaSync_pH_Calibration/ pH calibration sketch (buffers 4.00 / 6.86 / 9.18)
-docs/wiring.html           Wiring diagram
-docs/build.html            Build concept sketch
-media/                     Concept demo video
-AquaSync_AI_Poster_A1.pdf  Symposium poster
-AquaSync_ROI_Model.xlsx    Cost and payback model
+```text
+1. Arduino IDE 2 → Boards Manager → install "esp32 by Espressif Systems"
+2. Board: ESP32 Dev Module
+3. Flash firmware/AquaSync_pH_Calibration → calibrate with 6.86 / 4.01 / 9.18 buffers
+4. Open firmware/AquaSync_ESP32_v2/AquaSync_ESP32_v2.ino
+     • set AP_PASS to your own password (8+ characters)
+     • paste calibration values into section 3
+5. Upload → join Wi-Fi "AquaSync-AI" → open http://192.168.4.1
 ```
 
-## Flashing the firmware
+Wiring, calibration, a first-run checklist and troubleshooting: [docs/HARDWARE.md](docs/HARDWARE.md).
 
-1. Arduino IDE → board **ESP32 Dev Module** (package "esp32 by Espressif"). No extra libraries needed.
-2. In `AquaSync_ESP32_v2.ino`, set **`AP_PASS`** to your own password (8+ characters). Optionally fill `HOTSPOT_SSID` / `HOTSPOT_PASS` so it also joins your phone hotspot.
-3. Paste your calibration values (`PH_MV_AT_686`, `PH_MV_AT_401`, `TURB_MV_CLEAR`, `TURB_MV_DIRTY`, `PUMP_ML_PER_S`).
-4. Upload. If you see "Wrong boot mode", unplug the D2 wire, upload, then plug it back in.
-5. Join the **AquaSync-AI** Wi-Fi and open **http://192.168.4.1** (or `http://aquasync.local`).
+## Repository structure
 
-## Hardware
+```text
+aquasync-ai/
+├── firmware/
+│   ├── AquaSync_ESP32_v2/          Main controller firmware + embedded dashboard
+│   └── AquaSync_pH_Calibration/    Guided pH calibration sketch
+├── dashboard/
+│   └── index.html                  Dashboard source (demo mode when not on the ESP32)
+├── docs/
+│   ├── ARCHITECTURE.md             System, hardware, firmware and safety architecture
+│   ├── WORKFLOW.md                 Control, operator, commissioning and dev workflows
+│   ├── API.md                      HTTP API reference
+│   ├── HARDWARE.md                 Bill of materials, wiring, flashing, calibration
+│   ├── wiring.html                 Wiring diagram
+│   └── build.html                  Enclosure and build layout
+├── index.html                      Project website (GitHub Pages)
+├── journal/                        Build photos
+├── media/                          Concept demo video
+├── AquaSync_AI_Poster_A1.pdf       Symposium poster
+├── AquaSync_ROI_Model.xlsx         Cost and payback model
+├── .github/workflows/              CI: compiles both sketches for ESP32
+├── CHANGELOG.md
+├── SECURITY.md
+└── LICENSE
+```
 
-ESP32 NodeMCU-32S · PH-4502C board + E-201-C probe · analogue turbidity sensor · 4-channel relay module (active-LOW) · 2 × 12 V peristaltic pumps · IRF520 MOSFET module + aerator · Mean Well RD-65A (5 V / 12 V) · 3 A fuse · emergency stop · 10k/20k dividers on both analogue inputs · flyback diodes (1N4007 on the pumps, 1N5819 on the aerator).
+## Documentation
 
-## Results so far (bench prototype)
+| Document | What's inside |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Context, block diagrams, pin map, firmware modules, timing, network, safety layers, design decisions |
+| [Workflows](docs/WORKFLOW.md) | Control loop, dosing state machine, aeration, faults, operator and commissioning procedures, development flow |
+| [API reference](docs/API.md) | Every endpoint, field and command, with examples |
+| [Hardware guide](docs/HARDWARE.md) | Bill of materials, wiring rules, flashing, calibration, checklist, troubleshooting |
+| [Wiring diagram](docs/wiring.html) · [Build layout](docs/build.html) | Drawings |
 
-- The aerator sped up from **30% to 54%** by itself as the water clouded (turbidity signal 3.16 V → 2.18 V).
-- A sensor fault stopped dosing and raised an alert.
-- pH calibration and hand-vs-AquaSync trials are in progress.
+## Results
 
-The savings figures (≈ RM 10,000 a year and a 17-month payback for a 50 m³/day dye house) are **modelled** in the Excel file and have not yet been measured in a factory.
+Bench prototype (December 2026):
 
-## How we used AI
+- ✅ The aerator rose from **30 % to 54 %** by itself as the water clouded (turbidity signal 3.16 V → 2.18 V).
+- ✅ A pH sensor fault **stopped dosing** and raised an alert.
+- 🔄 pH calibration and hand-dosing versus AquaSync trials are in progress.
 
-AI tools helped us write the firmware, design the website, poster, dashboard and video, and polish the writing. We chose the parts, built, soldered, wired, calibrated and tested everything ourselves.
+**Business case (modelled, not yet field-measured):** about **RM 10,000 a year** saved and a **17-month payback** for a 50 m³/day dye house, with a prototype cost of about RM 600 and a factory version of about RM 14,000. See the [cost model](AquaSync_ROI_Model.xlsx).
+
+**Scope:** AquaSync AI covers the neutralisation and aeration stage only. It does not replace full biological or chemical treatment.
+
+## Roadmap
+
+- [x] Adaptive pulse dosing with learned gain
+- [x] Turbidity-driven aeration
+- [x] Local web dashboard and JSON API (v2)
+- [ ] Hand-dosing versus AquaSync chemical-use trial
+- [ ] Data logging to SD card / CSV export
+- [ ] Industrial-grade pH transmitter (4–20 mA) and IP65 enclosure
+- [ ] Pilot at a partner SME
 
 ## Team
 
-- **Muhammad Akmal Fahmi Bin Mohd Fairus**: electronics, chemistry, business case
-- **Muhammad Ikhwan Bin Azhar**: bench testing, trials, symposium demo
+| | Role |
+|---|---|
+| **Muhammad Akmal Fahmi Bin Mohd Fairus** | Project lead: electronics, firmware, chemistry, business case |
+| **Muhammad Ikhwan Bin Azhar** | Testing and trials, symposium demonstration |
+
+Department of Electrical and Computer Engineering, IIUM Gombak. Contact: akmalfahmi370@gmail.com
+
+### Use of AI tools
+
+AI assistants helped draft the firmware, website, poster, dashboard, video and documentation. The team selected the parts, built, wired, calibrated and tested the hardware, and checked the outputs.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+Released under the [MIT License](LICENSE).
