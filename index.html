@@ -1,0 +1,1477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AquaSync AI</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"%3E%3Cdefs%3E%0A%3ClinearGradient id="gap" x1="0.15" y1="0" x2="0.85" y2="1"%3E%3Cstop offset="0" stop-color="#13A0C6"/%3E%3Cstop offset=".45" stop-color="#0B6FA4"/%3E%3Cstop offset="1" stop-color="#1DBE9C"/%3E%3C/linearGradient%3E%0A%3ClinearGradient id="dap" x1="0.2" y1="0" x2="0.8" y2="1"%3E%3Cstop offset="0" stop-color="#5FC3EA"/%3E%3Cstop offset=".55" stop-color="#13A0C6"/%3E%3Cstop offset="1" stop-color="#46E0B5"/%3E%3C/linearGradient%3E%0A%3ClinearGradient id="tap" x1="0" y1="0" x2="1" y2="0"%3E%3Cstop offset="0" stop-color="#0B6FA4"/%3E%3Cstop offset=".5" stop-color="#13A0C6"/%3E%3Cstop offset="1" stop-color="#1DBE9C"/%3E%3C/linearGradient%3E%0A%3ClinearGradient id="tbap" x1="0" y1="0" x2="1" y2="0"%3E%3Cstop offset="0" stop-color="#5FC3EA"/%3E%3Cstop offset="1" stop-color="#46E0B5"/%3E%3C/linearGradient%3E%0A%3ClinearGradient id="bgap" x1="0" y1="0" x2="1" y2="1"%3E%3Cstop offset="0" stop-color="#073A52"/%3E%3Cstop offset="1" stop-color="#03121C"/%3E%3C/linearGradient%3E%0A%3C/defs%3E%3Crect width="512" height="512" rx="112" fill="url(#bgap)"/%3E%3Cg transform="translate(138 114) scale(2.36)"%3E%0A%3Cpath d="M50 2 C63 21 92 50 92 80 A42 42 0 0 1 8 80 C8 50 37 21 50 2 Z" fill="url(#dap)"/%3E%0A%3Cpath d="M27 60 C29 49 35 39 41 31" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/%3E%0A%3Cpath d="M19 96 C28 87 37 87 46 96 C55 105 64 105 73 96" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4.5" stroke-linecap="round"/%3E%0A%3Cpath d="M19 80 C28 67 37 67 46 80 C55 93.5 63.5 94 70.9 81.3" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/%3E%0A%3Ccircle cx="75.2" cy="73.6" r="6.2" fill="none" stroke="#fff" stroke-width="5"/%3E%0A%3C/g%3E%3C/svg%3E">
+<meta name="theme-color" content="#04141F">
+<meta name="description" content="AquaSync AI: a low-cost controller that treats a small factory's wastewater by itself. AIMS 2026 project by Group 4 (Muhammad Akmal Fahmi and Muhammad Ikhwan), IIUM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..800;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: quiet editorial product page. One living moment (the hero tank with a live pH readout); everything else is hairlines, white space and large type. */
+:root{
+  --bg:#FAFBFB; --surface:#FFFFFF; --sunk:#F1F4F5; --ink:#0B1B26; --muted:#5D6D77; --line:#E3E8EB;
+  --accent:#0B6FA4; --accent-ink:#FFFFFF;
+  --hero:#04141F; --hero-2:#073A52; --hero-ink:#EAF3F8; --hero-muted:#9DB4C3; --hero-line:rgba(234,243,248,.14); --sky:#F6FBFE;
+  --ok:#1F8A55; --acid:#C9501C; --base:#6A4FC8; --warn:#A46800;
+  --water:#0B6FA4; --water-soft:#E3EFF6;
+  --board:#DCC9A6; --panel:#E7EDF1; --abs:#C7D0D8; --abs-in:#DDE3E8; --glass:#CFE6F5; --tankfill:#F3F8FC;
+  --h2o:#8EC3EA; --tray:#5A646D; --metal:#AEB7C0; --metal-d:#4A545D; --tube-acid:#E58C8C; --tube-base:#A893EC;
+  --sans:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --body:var(--sans);
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.65 var(--sans);-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--surface)}
+.wrap{max-width:1160px;margin:0 auto;padding-left:max(22px,env(safe-area-inset-left,0px));padding-right:max(22px,env(safe-area-inset-right,0px))}
+h1,h2,h3{margin:0;font-weight:700;letter-spacing:-.025em;text-wrap:balance;line-height:1.05}
+h2{font-size:clamp(2rem,4.2vw,3.2rem)}
+h3{font-size:1.15rem;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.mono{font-family:var(--mono)}
+.muted{color:var(--muted)}
+.label{font-size:.88rem;color:var(--muted);font-weight:500}
+
+/* nav */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);color:var(--ink);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:24px;height:62px}
+.brand{color:var(--hero-ink);text-decoration:none;font-weight:700;font-size:1.08rem;letter-spacing:-.02em;display:flex;align-items:center;gap:9px;white-space:nowrap}
+.brand i{width:10px;height:10px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--accent);display:block}
+.nav ul{display:flex;gap:2px;list-style:none;margin:0 0 0 auto;padding:0;overflow-x:auto;scrollbar-width:none;min-width:0}
+.nav ul::-webkit-scrollbar{display:none}
+.nav a.l{display:block;padding:8px 12px;color:var(--hero-muted);text-decoration:none;font-size:.92rem;white-space:nowrap;border-radius:6px}
+.nav a.l:hover,.nav a.l.on{color:var(--hero-ink)}
+.nav .go{padding:9px 16px;border-radius:99px;background:var(--accent);color:#FFFFFF;font-weight:600;font-size:.88rem;text-decoration:none;white-space:nowrap}
+@media (max-width:820px){.nav .go{display:none}}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 85% 0%,#FFFFFF 0%,var(--sky) 38%,var(--hero) 100%);color:var(--hero-ink)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .wrap{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding-block:96px 150px}
+.hero .wrap>*{min-width:0}
+.kicker{font-size:.92rem;color:var(--hero-muted)}
+.hero h1{font-size:clamp(3rem,8vw,6.3rem);letter-spacing:-.045em;margin-top:18px;line-height:.95}
+.hero h1 span{color:var(--accent)}
+.hero .lede{margin-top:26px;font-size:1.18rem;line-height:1.6;color:var(--hero-muted);max-width:44ch}
+.hero .lede b{color:var(--hero-ink);font-weight:500}
+.ctas{display:flex;flex-wrap:wrap;align-items:center;gap:22px;margin-top:34px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border-radius:99px;font:600 .98rem/1 var(--sans);text-decoration:none;border:0;cursor:pointer}
+.btn.light{background:var(--accent);color:#FFFFFF;box-shadow:0 10px 24px -12px rgba(11,111,164,.7)}
+.btn.light:hover{background:#095E8C}
+.tlink{color:var(--hero-ink);text-decoration:none;font-weight:500;border-bottom:1px solid var(--hero-line);padding-bottom:2px}
+.tlink:hover{border-color:var(--hero-ink)}
+
+.live{background:rgba(255,255,255,.86);border:1px solid var(--line);border-radius:20px;padding:22px 24px;backdrop-filter:blur(10px);box-shadow:0 28px 60px -34px rgba(11,70,110,.45);max-width:360px;justify-self:end;width:100%}
+.live-top{display:flex;justify-content:space-between;align-items:center;font-size:.82rem;color:var(--hero-muted)}
+.live-top span{display:flex;align-items:center;gap:8px}
+.pulse{width:8px;height:8px;border-radius:50%;background:#4CBB80;box-shadow:0 0 0 0 rgba(76,187,128,.6);animation:pl 2s infinite}
+@keyframes pl{70%{box-shadow:0 0 0 8px rgba(76,187,128,0)}100%{box-shadow:0 0 0 0 rgba(76,187,128,0)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.live-ph{display:flex;align-items:baseline;gap:10px;margin-top:14px}
+.live-ph strong{font:500 3.6rem/1 var(--mono);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.live-ph small{font-size:1rem;color:var(--hero-muted)}
+.live-state{margin-top:6px;font-weight:600;font-size:.95rem;color:var(--ok)}
+.live-state.warn{color:var(--warn)}
+.live-state.dose{color:var(--base)}
+.spark{display:block;width:100%;height:46px;margin-top:14px}
+.live dl{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--hero-line);font-size:.86rem}
+.live dt{color:var(--hero-muted)}
+.live dd{margin:0;text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.live .fine{margin-top:12px;font-size:.74rem;color:var(--hero-muted)}
+@media (max-width:900px){.hero .wrap{grid-template-columns:1fr;padding-block:64px 130px}.live{justify-self:start}}
+
+/* sections */
+section{padding-block:112px}
+.intro{max-width:880px}
+.intro .label{display:block;margin-bottom:18px}
+.intro h2{margin-bottom:0}
+.lead{font-size:1.2rem;line-height:1.6;color:var(--muted);max-width:60ch;margin-top:22px}
+.rule3{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:64px}
+.rule3>div{border-top:1px solid var(--ink);padding-top:22px;min-width:0}
+.rule3 h3{font-size:1.25rem}
+.rule3 p{color:var(--muted);margin-top:10px;font-size:1rem}
+@media (max-width:820px){.rule3{grid-template-columns:1fr;gap:28px}}
+
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:64px;align-items:center;margin-top:96px}
+.split>*{min-width:0}
+.split h3{font-size:1.6rem;letter-spacing:-.02em}
+.split p{color:var(--muted);margin-top:14px}
+.frame{margin:0;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:18px}
+.frame svg{display:block;width:100%;height:auto}
+.frame figcaption{font-size:.86rem;color:var(--muted);margin-top:10px}
+@media (max-width:900px){.split{grid-template-columns:1fr;gap:28px;margin-top:64px}}
+
+/* product */
+.product{background:var(--surface);border-block:1px solid var(--line)}
+.product .shot{margin-top:56px;border-radius:22px;background:linear-gradient(180deg,var(--sunk),var(--surface));border:1px solid var(--line);padding:28px 28px 18px}
+.product .shot svg{display:block;width:100%;height:auto}
+.parts{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:40px}
+.parts>div{min-width:0}
+.parts b{display:block;font-weight:600}
+.parts span{color:var(--muted);font-size:.96rem}
+.parts .pos{font:500 .8rem var(--mono);color:var(--accent);display:block;margin-bottom:6px}
+@media (max-width:820px){.parts{grid-template-columns:1fr;gap:20px}}
+
+/* pH scale */
+.ph{margin-top:88px}
+.ph-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 32px;align-items:end;margin-bottom:44px}
+.ph-head h3{font-size:1.6rem;letter-spacing:-.02em}
+.ph-head p{color:var(--muted);max-width:52ch}
+.phbar{position:relative;height:14px;border-radius:7px;background:linear-gradient(90deg,#C9283A 0%,#E2622B 18%,#E8A92A 33%,#4FAE4E 50%,#2A9C93 64%,#2D6CC4 80%,#6C3FB8 100%)}
+.band{position:absolute;top:-12px;bottom:-12px;left:calc(6.5/14*100%);width:calc(2/14*100%);border:2px solid var(--ink);border-radius:10px}
+.band span{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.84rem;font-weight:600}
+.legal{position:absolute;top:calc(100% + 34px);left:calc(6/14*100%);width:calc(3/14*100%);height:9px;border:1px solid var(--muted);border-top:0}
+.legal span{position:absolute;top:13px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:.8rem;color:var(--muted)}
+.ticks{position:relative;height:18px;margin-top:10px;font:400 .76rem var(--mono);color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ph-ends{display:flex;justify-content:space-between;margin-top:46px;font-size:.84rem;color:var(--muted)}
+@media (max-width:560px){.band span,.legal span{font-size:.7rem}.ticks span:nth-child(even){display:none}}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);margin-top:64px;border-top:1px solid var(--line)}
+.step{padding:28px 26px 0 0;min-width:0}
+.step+.step{padding-left:26px;border-left:1px solid var(--line)}
+.step .n{font:500 2.6rem/1 var(--mono);color:var(--accent);letter-spacing:-.04em}
+.step h3{margin-top:22px}
+.step p{color:var(--muted);margin-top:8px;font-size:.98rem}
+@media (max-width:900px){.steps{grid-template-columns:1fr 1fr}.step:nth-child(3){padding-left:0;border-left:0}.step{padding-bottom:28px}}
+@media (max-width:520px){.steps{grid-template-columns:1fr}.step+.step{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+
+.ai{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin-top:88px}
+.ai>div{min-width:0;display:flex;flex-direction:column;gap:10px}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.st.ok{color:var(--ok)} .st.test{color:var(--warn)} .st.next{color:var(--muted)}
+.ai h3{font-size:1.3rem}
+.ai p{color:var(--muted);font-size:1rem}
+.ai .eg{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font:400 .84rem/1.5 var(--mono);color:var(--ink)}
+@media (max-width:820px){.ai{grid-template-columns:1fr;gap:36px}}
+
+/* demo */
+.demo{background:var(--sunk);border-block:1px solid var(--line)}
+.sim{margin-top:56px;display:grid;grid-template-columns:300px 1fr;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -40px rgba(6,28,42,.35)}
+.sim>*{min-width:0}
+.panel{padding:28px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:26px}
+.panel h3{font-size:.98rem}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:600 .88rem/1 var(--sans);padding:11px 15px;border-radius:99px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+.chip.acid{color:var(--acid)} .chip.base{color:var(--base)}
+.field label{display:flex;justify-content:space-between;font-size:.92rem;font-weight:600;margin-bottom:8px}
+.field output{font:500 .88rem var(--mono);color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.switch{display:flex;align-items:center;gap:10px;font-size:.95rem;cursor:pointer}
+.switch input{width:18px;height:18px;accent-color:var(--accent)}
+.screen{padding:28px;display:flex;flex-direction:column;gap:18px}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:14px}
+.ro{padding:14px 16px;min-width:0}
+.ro+.ro{border-left:1px solid var(--line)}
+.ro small{display:block;font-size:.8rem;color:var(--muted)}
+.ro strong{display:block;font:500 1.6rem/1.2 var(--mono);margin-top:4px;font-variant-numeric:tabular-nums}
+.ro .stt{font-size:.82rem;margin-top:2px}
+.on{color:var(--ok)} .off{color:var(--muted)}
+canvas#chart{width:100%;height:220px;display:block;border-radius:14px;background:var(--sunk)}
+.log{font:400 .8rem/1.65 var(--mono);background:var(--sunk);border-radius:14px;padding:12px 14px;height:132px;overflow-y:auto}
+.log .a{color:var(--acid)} .log .b{color:var(--base)} .log .f{color:var(--acid);font-weight:500} .log .i{color:var(--muted)} .log .k{color:var(--ok)}
+.alert{display:none;border-left:3px solid var(--acid);color:var(--acid);padding:10px 14px;font-size:.92rem;background:color-mix(in srgb,var(--acid) 7%,transparent);border-radius:0 10px 10px 0}
+.alert.show{display:block}
+@media (max-width:900px){.sim{grid-template-columns:1fr}.panel{border-right:0;border-bottom:1px solid var(--line)}.readouts{grid-template-columns:repeat(2,1fr)}.ro:nth-child(3){border-left:0}.ro:nth-child(n+3){border-top:1px solid var(--line)}}
+
+/* impact */
+.figs{display:grid;grid-template-columns:repeat(3,1fr);margin-top:64px;border-top:1px solid var(--ink)}
+.figs>div{padding:28px 28px 0 0;min-width:0}
+.figs>div+div{padding-left:28px;border-left:1px solid var(--line)}
+.fig{font-size:clamp(2.6rem,5.5vw,4.2rem);font-weight:700;letter-spacing:-.045em;line-height:1;font-variant-numeric:tabular-nums}
+.figs h3{margin-top:16px;font-size:1.05rem}
+.figs p{color:var(--muted);font-size:.96rem;margin-top:6px}
+@media (max-width:820px){.figs{grid-template-columns:1fr}.figs>div+div{padding-left:0;border-left:0;border-top:1px solid var(--line);margin-top:28px}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin-top:80px}
+.two>*{min-width:0}
+@media (max-width:860px){.two{grid-template-columns:1fr;gap:40px}}
+.tbl{width:100%;border-collapse:collapse;font-size:.95rem}
+.tbl caption{text-align:left;font-weight:600;font-size:1.05rem;padding-bottom:12px}
+.tbl th,.tbl td{text-align:left;padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl th{font-size:.82rem;font-weight:500;color:var(--muted)}
+.tbl .n{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl tr.hl td{font-weight:600}
+.tbl td.mono{white-space:nowrap}
+.tbl .t{font:500 .9rem var(--mono);color:var(--accent);white-space:nowrap}
+.scroll{overflow-x:auto}
+.note{font-size:.86rem;color:var(--muted);margin-top:14px;max-width:70ch}
+
+.fm{margin-top:88px;padding-top:40px;border-top:1px solid var(--line)}
+.fm-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:32px}
+.fm-head h3{font-size:1.6rem;letter-spacing:-.02em}
+.fm-head p{color:var(--muted);margin-top:8px;max-width:58ch}
+.fm-actions{display:flex;flex-wrap:wrap;gap:8px}
+.fm-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px}
+.fm-grid>*{min-width:0}
+.fm-inputs{display:flex;flex-direction:column;gap:22px}
+.fm fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:1fr 120px;gap:8px 14px;align-items:center}
+.fm legend{font-size:.84rem;font-weight:600;color:var(--muted);padding-bottom:6px}
+.fm label{font-size:.94rem}
+.fm label span{color:var(--muted);font-size:.8rem;margin-left:4px}
+.fm input[type=number]{width:100%;font:500 .92rem var(--mono);color:var(--accent);background:var(--sunk);border:1px solid transparent;border-radius:8px;padding:8px 10px;text-align:right;font-variant-numeric:tabular-nums}
+.fm input[type=number]:focus{border-color:var(--accent);outline:none;background:var(--surface)}
+.fm tr.hl td{color:var(--ink)}
+.fm tr.hl td.n{color:var(--accent)}
+@media (max-width:900px){.fm-grid{grid-template-columns:1fr;gap:36px}}
+@media (max-width:420px){.fm fieldset{grid-template-columns:1fr 100px}}
+
+/* progress */
+.prog{margin-top:56px;border-top:1px solid var(--line)}
+.prow{display:grid;grid-template-columns:28px 1fr auto;gap:18px;padding:20px 0;border-bottom:1px solid var(--line);align-items:start}
+.prow>*{min-width:0}
+.ck{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;margin-top:1px}
+.ck svg{width:13px;height:13px}
+.ck.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.ck.test{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.ck.next{border:1.5px dashed var(--muted);color:var(--muted)}
+.prow b{font-weight:600;display:block}
+.prow span{color:var(--muted);font-size:.96rem}
+.prow .when{font-size:.84rem;color:var(--muted);white-space:nowrap;padding-top:3px}
+@media (max-width:600px){.prow{grid-template-columns:28px 1fr}.prow .when{display:none}}
+.tl{display:grid;grid-template-columns:repeat(4,1fr);margin-top:64px;position:relative}
+.tl::before{content:"";position:absolute;top:6px;left:0;right:0;height:2px;background:var(--line)}
+.tl::after{content:"";position:absolute;top:6px;left:0;width:62%;height:2px;background:var(--accent)}
+.tl>div{position:relative;padding:30px 18px 0 0;min-width:0}
+.tl>div::before{content:"";position:absolute;top:0;left:0;width:14px;height:14px;border-radius:50%;background:var(--bg);border:2px solid var(--line);z-index:1}
+.tl>.done::before{background:var(--accent);border-color:var(--accent)}
+.tl>.now::before{border-color:var(--accent);box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent)}
+.tl .m{font-size:.84rem;color:var(--muted)}
+.tl .now .m{color:var(--accent);font-weight:600}
+.tl h3{font-size:1.02rem;margin-top:4px}
+.tl p{color:var(--muted);font-size:.92rem;margin-top:4px}
+@media (max-width:760px){.tl{grid-template-columns:1fr 1fr;row-gap:30px}.tl::before,.tl::after{display:none}}
+
+.safe{display:grid;grid-template-columns:1fr 1fr;gap:44px 64px;margin-top:64px}
+.safe>div{min-width:0;border-top:1px solid var(--line);padding-top:22px}
+.safe p{color:var(--muted);margin-top:8px}
+@media (max-width:760px){.safe{grid-template-columns:1fr;gap:28px}}
+
+/* details */
+.details{background:var(--surface);border-top:1px solid var(--line)}
+.dgrid{display:grid;grid-template-columns:240px 1fr;gap:48px;padding-block:56px;border-bottom:1px solid var(--line)}
+.dgrid:last-child{border-bottom:0}
+.dgrid>*{min-width:0}
+.dgrid h3{font-size:1.2rem}
+.dgrid aside p{color:var(--muted);font-size:.95rem;margin-top:8px}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:44px}
+.cols2>*{min-width:0}
+@media (max-width:900px){.dgrid{grid-template-columns:1fr;gap:20px}.cols2{grid-template-columns:1fr}}
+.diagram{overflow-x:auto}
+.diagram svg{display:block;width:100%;min-width:760px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:18px;font-size:.82rem;color:var(--muted);margin-top:12px}
+.legend i{display:inline-block;width:24px;border-top:2px solid var(--ink);vertical-align:middle;margin-right:6px}
+.legend i.s{border-top:2px dashed var(--accent)}
+
+/* contact */
+.contact{background:linear-gradient(180deg,var(--sky),var(--hero));color:var(--ink);padding-block:104px 40px;border-top:1px solid var(--line)}
+.contact .grid{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:start}
+.contact .grid>*{min-width:0}
+.contact h2{color:var(--hero-ink)}
+.contact .lead{color:var(--hero-muted)}
+.cfield{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 0;border-bottom:1px solid var(--hero-line)}
+.cfield:first-child{border-top:1px solid var(--hero-line)}
+.cfield small{display:block;font-size:.82rem;color:var(--hero-muted)}
+.cfield span{font-weight:600;font-size:1.05rem;user-select:all;overflow-wrap:anywhere}
+.copy{font:600 .82rem var(--sans);padding:8px 14px;border-radius:99px;border:1px solid var(--hero-line);background:transparent;color:var(--hero-ink);cursor:pointer;flex:none}
+.copy:hover{border-color:var(--hero-ink)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:96px;padding-top:24px;border-top:1px solid var(--hero-line);font-size:.86rem;color:var(--hero-muted)}
+@media (max-width:820px){.contact .grid{grid-template-columns:1fr;gap:40px}}
+
+.d-box{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}
+.d-core{fill:var(--water-soft);stroke:var(--water);stroke-width:1.8}
+.d-water{fill:var(--water-soft)}
+.d-tag{font:600 11px var(--mono);fill:var(--water)}
+.d-lbl{font:600 13px var(--body);fill:var(--ink)}
+.d-sub{font:400 11px var(--body);fill:var(--muted)}
+.d-sig{stroke:var(--water);stroke-width:1.4;fill:none;stroke-dasharray:5 4}
+.d-pipe{stroke:var(--ink);stroke-width:2;fill:none}
+.d-pwr{stroke:var(--muted);stroke-width:1.4;fill:none}
+.d-arrow{fill:var(--ink)}
+.d-arrow-s{fill:var(--water)}
+
+/* svg classes */
+.rig .ink{stroke:var(--ink)}
+.rig .board{fill:var(--board);stroke:var(--ink);stroke-width:1.5}
+.rig .acr{fill:var(--panel);stroke:var(--muted);stroke-width:1.5;opacity:.95}
+.rig .abs{fill:var(--abs);stroke:var(--ink);stroke-width:2}
+.rig .absin{fill:var(--abs-in);stroke:var(--ink);stroke-width:1}
+.rig .lid{fill:var(--glass);opacity:.38;stroke:var(--ink);stroke-width:1}
+.rig .glare{stroke:#FFFFFF;opacity:.35;fill:none;stroke-linecap:round}
+.rig .tank{fill:var(--tankfill);stroke:var(--ink);stroke-width:2}
+.rig .h2o{fill:var(--h2o);opacity:.55}
+.rig .tray{fill:var(--tray);stroke:var(--ink);stroke-width:1}
+.rig .metal{fill:var(--metal);stroke:var(--ink);stroke-width:1}
+.rig .metald{fill:var(--metal-d);stroke:var(--ink);stroke-width:1}
+.rig .dark{fill:#262B31;stroke:#0B0D10;stroke-width:1}
+.rig .pcbb{fill:#1E4E9E;stroke:#0E2A57;stroke-width:1}
+.rig .pcbg{fill:#1D6A3A;stroke:#0E3A1F;stroke-width:1}
+.rig .pcbk{fill:#1E2329;stroke:#0B0D10;stroke-width:1}
+.rig .relay{fill:#3D86E8;stroke:#1C4E9C;stroke-width:1}
+.rig .term{fill:#2E9B57;stroke:#155C30;stroke-width:1}
+.rig .termb{fill:#2F6FD6;stroke:#173F80;stroke-width:1}
+.rig .perf{fill:#C9A04A;stroke:#7C5E1E;stroke-width:1}
+.rig .wago{fill:#EDEFF1;stroke:#6B7680;stroke-width:1}
+.rig .lever{fill:#F28C28}
+.rig .bottle{fill:#F4F6F8;stroke:var(--ink);stroke-width:1.5}
+.rig .cable{fill:none;stroke:#1F2328;stroke-linecap:round;stroke-linejoin:round}
+.rig .spiral{fill:none;stroke:#FFFFFF;opacity:.45;stroke-dasharray:2 6}
+.rig .tA{fill:none;stroke:var(--tube-acid);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.rig .tB{fill:none;stroke:var(--tube-base);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.rig .wr{fill:none;stroke:#D64545;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rig .wo{fill:none;stroke:#E38B10;stroke-width:2.5;stroke-linecap:round}
+.rig .wb{fill:none;stroke:#3A8BE0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.rig .wv{fill:none;stroke:#8A5CF0;stroke-width:2.5;stroke-linecap:round}
+.rig .wk{fill:none;stroke:#1F2328;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.rig .co circle{fill:var(--water);stroke:var(--surface);stroke-width:2}
+.rig .co text{font:600 11.5px var(--mono);fill:var(--surface);text-anchor:middle;dominant-baseline:central}
+.rig .t-l{font:600 12px var(--body);fill:var(--ink)}
+.rig .t-s{font:400 11px var(--body);fill:var(--muted)}
+.rig .t-m{font:600 10.5px var(--mono);fill:var(--ink)}
+.rig .t-w{font:600 10.5px var(--mono);fill:#FFFFFF}
+.rig .t-wl{font:400 9.5px var(--mono);fill:#D9E2EA}
+.rig .dim{stroke:var(--muted);stroke-width:1;fill:none}
+
+/* ===== gradient palette: deep blue → cyan → teal-mint ===== */
+:root{--g1:#0B6FA4;--g2:#13A0C6;--g3:#1DBE9C;--grad:linear-gradient(100deg,var(--g1) 0%,var(--g2) 55%,var(--g3) 100%)}
+.gtext{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+/* hero: drifting colour glow under the water */
+.hero{background:linear-gradient(180deg,#F8FCFE 0%,#E9F6FB 100%);isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-25%;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(38% 42% at 82% 18%,rgba(29,190,156,.30),transparent 70%),
+    radial-gradient(40% 45% at 14% 8%,rgba(19,160,198,.26),transparent 70%),
+    radial-gradient(45% 40% at 55% 92%,rgba(11,111,164,.22),transparent 72%),
+    radial-gradient(30% 30% at 40% 40%,rgba(160,214,255,.25),transparent 70%);
+  animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(3%,-2%) scale(1.06)}100%{transform:translate(-3%,2%) scale(1.03)}}
+@media (prefers-reduced-motion:reduce){.hero::before{animation:none}}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn.light{background:var(--grad);box-shadow:0 14px 30px -14px rgba(19,160,198,.75)}
+.btn.light:hover{background:var(--grad);filter:brightness(1.07)}
+.nav .go{background:var(--grad)}
+.brand i{background:var(--grad)}
+.live{border:1px solid transparent;background:linear-gradient(rgba(255,255,255,.9),rgba(255,255,255,.9)) padding-box,linear-gradient(135deg,rgba(19,160,198,.55),rgba(29,190,156,.55)) border-box}
+/* sections */
+#problem{background:linear-gradient(180deg,#FFFFFF 0%,#F7FBFD 100%)}
+.product{background:linear-gradient(180deg,#F7FBFD 0%,#FFFFFF 40%,#F2FAF8 100%)}
+.product .shot{background:radial-gradient(60% 70% at 85% 30%,rgba(29,190,156,.10),transparent 70%),radial-gradient(55% 65% at 10% 80%,rgba(19,160,198,.10),transparent 70%),linear-gradient(180deg,#FBFDFE,#F3F8FB)}
+#how{background:radial-gradient(45% 40% at 100% 0%,rgba(29,190,156,.09),transparent 70%),radial-gradient(40% 35% at 0% 100%,rgba(19,160,198,.08),transparent 70%),#FFFFFF}
+.step .n{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:500}
+#demo{background:linear-gradient(160deg,#E8F7F4 0%,#EAF4FB 55%,#EEF2FC 100%)}
+.sim{box-shadow:0 40px 80px -48px rgba(11,111,164,.45)}
+#impact{background:linear-gradient(180deg,#FFFFFF 0%,#F5FAFD 100%)}
+.figs{border-top:2px solid transparent;border-image:var(--grad) 1}
+.fig{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+#progress{background:linear-gradient(180deg,#F2F9FC 0%,#EEF8F5 100%)}
+.tl::after{background:var(--grad)}
+.tl>.done::before{background:var(--g2);border-color:var(--g2)}
+.ck.ok{background:linear-gradient(135deg,rgba(19,160,198,.18),rgba(29,190,156,.22));color:#118A72}
+#safety{background:#FFFFFF}
+.rule3>div{border-top:2px solid transparent;border-image:var(--grad) 1}
+.contact{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#F6FBFE,#E5F3F9)}
+.contact::before{content:"";position:absolute;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(35% 45% at 90% 20%,rgba(29,190,156,.22),transparent 70%),radial-gradient(40% 50% at 5% 90%,rgba(19,160,198,.20),transparent 70%)}
+
+/* ===== dark + bright rhythm ===== */
+:root{--grad-b:linear-gradient(100deg,#5FC3EA 0%,#46E0B5 100%);
+  --deep:radial-gradient(48% 60% at 88% 0%,rgba(29,190,156,.26),transparent 70%),radial-gradient(45% 60% at 0% 100%,rgba(19,160,198,.30),transparent 70%),linear-gradient(160deg,#03121C 0%,#062A40 55%,#063A52 100%)}
+body::before{background:#04141F}
+.nav{background:rgba(4,20,31,.82);color:#EAF3F8;border-bottom:1px solid rgba(234,243,248,.08)}
+.brand{color:#EAF3F8}
+.nav a.l{color:#9DB4C3}
+.nav a.l:hover,.nav a.l.on{color:#EAF3F8}
+.nav .go{background:var(--grad-b);color:#04141F}
+.brand i{background:var(--grad-b)}
+/* hero: deep ocean with glowing water */
+.hero{background:linear-gradient(165deg,#03121C 0%,#06263A 50%,#073A52 100%);color:var(--hero-ink)}
+.hero::before{background:
+    radial-gradient(36% 42% at 84% 16%,rgba(70,224,181,.30),transparent 70%),
+    radial-gradient(40% 46% at 12% 6%,rgba(19,160,198,.34),transparent 70%),
+    radial-gradient(46% 40% at 55% 95%,rgba(95,195,234,.28),transparent 72%),
+    radial-gradient(28% 30% at 42% 42%,rgba(60,120,220,.18),transparent 70%)}
+.hero h1 span{background:var(--grad-b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .btn.light{background:var(--grad-b);color:#04141F;box-shadow:0 16px 36px -14px rgba(70,224,181,.55)}
+.live{background:linear-gradient(rgba(5,24,36,.62),rgba(5,24,36,.62)) padding-box,linear-gradient(135deg,rgba(95,195,234,.65),rgba(70,224,181,.5)) border-box;box-shadow:0 30px 70px -30px rgba(0,0,0,.65)}
+.live-state{color:#5ED3A0}.live-state.warn{color:#F2B25C}.live-state.dose{color:#B6A4FF}
+.live dd{color:var(--hero-ink)}
+/* dark bands reuse every component through local tokens */
+.dk{--ink:#EAF3F8;--muted:#9DB4C3;--line:rgba(234,243,248,.14);--surface:rgba(255,255,255,.04);--sunk:rgba(255,255,255,.06);
+  --accent:#5FC3EA;--ok:#5ED3A0;--warn:#F2B25C;--acid:#FF8A5C;--base:#B6A4FF;color:var(--ink);position:relative;overflow:hidden}
+#how,#impact{background:var(--deep)}
+.dk .step .n,.dk .fig{background:var(--grad-b);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dk .figs{border-image:var(--grad-b) 1}
+.dk .tbl tr.hl td{color:#FFFFFF}
+.dk .label{color:#7FD1E8}
+/* bright sections between */
+#calc{background:linear-gradient(180deg,#F4FAFD 0%,#FFFFFF 100%);padding-block:72px}
+#calc .fm{margin-top:0;padding-top:0;border-top:0}
+/* footer bookends the hero */
+.contact{background:var(--deep);color:var(--hero-ink);border-top:0}
+.contact::before{background:radial-gradient(35% 45% at 90% 20%,rgba(70,224,181,.20),transparent 70%),radial-gradient(40% 50% at 5% 90%,rgba(95,195,234,.20),transparent 70%)}
+.contact .label{color:#7FD1E8}
+.contact h2 .gtext,.hero .gtext{background:var(--grad-b);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ===== richer bright sections ===== */
+.gw{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+main section:not(.dk) .intro .label{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:linear-gradient(90deg,rgba(19,160,198,.13),rgba(29,190,156,.13));color:#0A6A8F;font-weight:600;font-size:.8rem;letter-spacing:.01em}
+main section:not(.dk) .intro .label::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--grad)}
+.split .label{display:inline-flex;padding:6px 12px;border-radius:99px;background:linear-gradient(90deg,rgba(19,160,198,.12),rgba(29,190,156,.12));color:#0A6A8F;font-weight:600;font-size:.78rem}
+/* soft gradient grounds with a faint engineering-paper dot grid and corner glows */
+#problem,.product,#demo,#calc,#progress,#safety,.details{position:relative;isolation:isolate;overflow:hidden}
+#problem::before,.product::before,#demo::before,#calc::before,#progress::before,#safety::before,.details::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background-image:radial-gradient(rgba(11,111,164,.13) 1px,transparent 1.3px);background-size:24px 24px;
+  -webkit-mask-image:radial-gradient(75% 60% at 50% 0%,#000 0%,transparent 75%);mask-image:radial-gradient(75% 60% at 50% 0%,#000 0%,transparent 75%)}
+#problem::after,.product::after,#demo::after,#calc::after,#progress::after,#safety::after,.details::after{content:"";position:absolute;z-index:-1;pointer-events:none;width:560px;height:560px;border-radius:50%;filter:blur(20px);opacity:.75}
+#problem{background:linear-gradient(180deg,#FFFFFF 0%,#EFF8FC 100%)}
+#problem::after{right:-180px;top:-160px;background:radial-gradient(closest-side,rgba(29,190,156,.20),transparent)}
+.product{background:linear-gradient(180deg,#F3FAFD 0%,#FFFFFF 45%,#EEF8F5 100%)}
+.product::after{left:-200px;bottom:-180px;background:radial-gradient(closest-side,rgba(19,160,198,.20),transparent)}
+#demo::after{right:-160px;bottom:-200px;background:radial-gradient(closest-side,rgba(120,150,255,.20),transparent)}
+#calc{background:linear-gradient(180deg,#EEF7FB 0%,#F8FCFE 100%)}
+#calc::after{left:-180px;top:-200px;background:radial-gradient(closest-side,rgba(29,190,156,.18),transparent)}
+#progress::after{right:-200px;top:-140px;background:radial-gradient(closest-side,rgba(19,160,198,.20),transparent)}
+#safety{background:linear-gradient(180deg,#FFFFFF 0%,#F1F8FB 100%)}
+#safety::after{left:-200px;bottom:-200px;background:radial-gradient(closest-side,rgba(29,190,156,.18),transparent)}
+.details{background:linear-gradient(180deg,#F5FAFD 0%,#FFFFFF 100%)}
+.details::after{right:-220px;top:-120px;background:radial-gradient(closest-side,rgba(19,160,198,.14),transparent)}
+/* cards */
+.badge{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;background:var(--grad);color:#FFFFFF;box-shadow:0 14px 26px -14px rgba(19,160,198,.85);margin-bottom:20px}
+.badge svg{width:24px;height:24px}
+.rule3>div,.safe>div{background:rgba(255,255,255,.88);border:1px solid var(--line);border-image:none;border-radius:22px;padding:30px;box-shadow:0 24px 50px -36px rgba(11,70,110,.40);transition:transform .25s ease,box-shadow .25s ease}
+.rule3>div:hover,.safe>div:hover{transform:translateY(-4px);box-shadow:0 30px 60px -34px rgba(11,70,110,.50)}
+.rule3{gap:22px}
+.safe{gap:22px}
+@media (prefers-reduced-motion:reduce){.rule3>div,.safe>div{transition:none}.rule3>div:hover,.safe>div:hover{transform:none}}
+.frame{border-radius:22px;box-shadow:0 30px 60px -40px rgba(11,70,110,.45)}
+.product .shot{position:relative;box-shadow:0 40px 80px -50px rgba(11,70,110,.5)}
+.pin{position:absolute;transform:translate(-50%,-100%);display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:99px;background:#FFFFFF;border:1px solid var(--line);font-size:.86rem;font-weight:600;white-space:nowrap;box-shadow:0 14px 30px -16px rgba(11,70,110,.55);z-index:2}
+.pin::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
+@media (max-width:700px){.pin{display:none}}
+.parts>div{background:#FFFFFF;border:1px solid var(--line);border-radius:18px;padding:22px 24px;box-shadow:0 20px 40px -34px rgba(11,70,110,.4);border-left:4px solid transparent;border-image:none;background-clip:padding-box;position:relative}
+.parts>div::before{content:"";position:absolute;left:-1px;top:18px;bottom:18px;width:4px;border-radius:4px;background:var(--grad)}
+.parts{gap:20px}
+.ph{background:#FFFFFF;border:1px solid var(--line);border-radius:26px;padding:40px 40px 32px;box-shadow:0 30px 60px -44px rgba(11,70,110,.45)}
+@media (max-width:560px){.ph{padding:28px 20px 22px}}
+#calc .fm{background:#FFFFFF;border:1px solid var(--line);border-radius:26px;padding:40px;box-shadow:0 40px 80px -56px rgba(11,70,110,.5)}
+@media (max-width:560px){#calc .fm{padding:24px 18px}}
+.prog{background:#FFFFFF;border:1px solid var(--line);border-radius:22px;padding:6px 28px;box-shadow:0 30px 60px -44px rgba(11,70,110,.45)}
+.prow:last-child{border-bottom:0}
+.dgrid>div{background:#FFFFFF;border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 24px 48px -40px rgba(11,70,110,.4)}
+.dgrid{border-bottom:0;padding-block:28px}
+/* ===== logo ===== */
+.brand svg{height:30px;width:auto;display:block}
+@media (max-width:560px){.brand svg{height:26px}}
+.flogo{margin-top:72px;padding-top:40px;border-top:1px solid rgba(234,243,248,.12)}
+.flogo+.foot{margin-top:32px}
+.flogo svg{height:64px;width:auto;max-width:100%;display:block}
+@media (max-width:560px){.flogo svg{height:48px}}
+/* ===== judges quick view ===== */
+.judges{padding-block:72px 80px;background:linear-gradient(180deg,#FFFFFF 0%,#EEF8FB 100%);border-bottom:1px solid var(--line)}
+.jhead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.jlabel{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:99px;background:#06283A;color:#5FE0BC;font-weight:600;font-size:.8rem;margin-bottom:16px}
+.jlabel::before{content:"";width:7px;height:7px;border-radius:50%;background:#5FE0BC}
+.jteam{color:var(--muted);font-size:.95rem}
+.jteam b{color:var(--ink)}
+.jfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:36px}
+.jfacts>div{background:#FFFFFF;border:1px solid var(--line);border-radius:18px;padding:22px 22px 24px;box-shadow:0 20px 40px -36px rgba(11,70,110,.4)}
+.jfacts small{display:flex;align-items:center;gap:8px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#0A6A8F;margin-bottom:8px}
+.jfacts p{font-size:.95rem;line-height:1.55;color:var(--ink)}
+.jbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.jb{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:16px;background:#FFFFFF;border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:border-color .2s,transform .2s}
+.jb b{font-size:1rem}
+.jb span{font-size:.85rem;color:var(--muted)}
+.jb::after{content:"→";align-self:flex-end;margin-top:-22px;color:#13A0C6;font-weight:700}
+.jb:hover{border-color:#13A0C6;transform:translateY(-2px)}
+.jb.primary{background:var(--grad);border-color:transparent;color:#FFFFFF}
+.jb.primary span{color:rgba(255,255,255,.85)}
+.jb.primary::after{color:#FFFFFF}
+.jfacts small::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--grad)}
+.jdl{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.jdl a{display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:99px;background:#06283A;color:#FFFFFF;text-decoration:none;font-weight:600;font-size:.9rem}
+.jdl a::before{content:"↓";color:#5FE0BC;font-weight:700}
+@media (max-width:900px){.jfacts,.jbtns{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.jfacts{grid-template-columns:1fr}.jbtns{grid-template-columns:1fr 1fr;gap:10px}.jb{padding:14px 14px}.jb::after{display:none}.judges{padding-block:56px}}
+@media (prefers-reduced-motion:reduce){.jb{transition:none}.jb:hover{transform:none}}
+/* ===== quick view proof ===== */
+.jlead{margin-top:28px;font-size:1.28rem;line-height:1.55;color:var(--ink);max-width:62rem}
+.jsub{margin-top:40px;margin-bottom:14px;font-size:.8rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#0A6A8F}
+.jwhy{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.jw{background:#06283A;color:#EAF3F7;border-radius:18px;padding:24px 24px 20px;display:flex;flex-direction:column;gap:10px}
+.jwn{font-size:2.1rem;font-weight:800;letter-spacing:-.02em;color:#5FE0BC;line-height:1}
+.jwt{font-size:.95rem;line-height:1.55;color:#D3E4EB;flex:1}
+.jsrc{font-size:.78rem;color:#8FB4C2;line-height:1.5}
+.jsrc a{color:#BDE9F5;text-decoration:underline;text-underline-offset:2px}
+.jfacts{margin-top:0}
+.jfacts>div{display:flex;flex-direction:column}
+.jfacts p{flex:1}
+.jproof{margin-top:14px;font-size:.85rem;font-weight:700;color:#0A6A8F;text-decoration:none}
+.jproof::after{content:" →"}
+.jproof:hover{text-decoration:underline}
+.jnote{margin-top:16px;font-size:.88rem;line-height:1.55;color:var(--muted);background:#FFFFFF;border:1px dashed #BFD3DC;border-radius:14px;padding:14px 18px}
+.jnote b{color:var(--ink)}
+.judges .jbtns{margin-top:28px}
+@media (max-width:900px){.jwhy{grid-template-columns:1fr}.jlead{font-size:1.12rem}}
+/* ===== declutter ===== */
+.jhead{align-items:baseline}
+.jlead{margin-top:20px;font-size:1.2rem;max-width:58rem}
+.jwhy{margin-top:28px}
+.jw{padding:22px 22px 18px;gap:8px}
+.jwn{font-size:1.9rem}
+.jlist{list-style:none;padding:0;margin:22px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.jlist li{position:relative;padding:14px 16px 14px 44px;background:#FFFFFF;border:1px solid var(--line);border-radius:14px;font-size:.95rem;line-height:1.5;color:var(--ink)}
+.jlist li::before{content:"✓";position:absolute;left:14px;top:13px;width:20px;height:20px;border-radius:50%;background:#0E8C7B;color:#fff;font-size:.72rem;display:flex;align-items:center;justify-content:center}
+.jlist a{margin-left:6px;font-weight:700;font-size:.85rem;color:#0A6A8F;text-decoration:none;white-space:nowrap}
+.jlist a::after{content:" →"}
+.jnote{margin-top:12px;padding:10px 16px;font-size:.85rem}
+.jdl{margin-top:14px}
+details.more{margin-top:26px}
+details.more>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:99px;font-weight:700;font-size:.95rem;border:1px solid var(--line);background:#FFFFFF;color:var(--ink)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary::after{content:"+";font-size:1.15rem;line-height:1;color:#13A0C6;font-weight:800}
+details.more[open]>summary::after{content:"–"}
+details.more[open]>summary{margin-bottom:18px}
+.dk details.more>summary{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#FFFFFF}
+.dk details.more>summary::after{color:#5FE0BC}
+details.more>summary:focus-visible{outline:2px solid #13A0C6;outline-offset:3px}
+.dmore{display:block;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.dmore>summary{border:none;background:none;padding:6px 0;font-size:1.05rem;border-radius:0}
+.dmore aside h3{display:none}
+.dmore .dgrid{margin-top:4px!important}
+@media (max-width:760px){.jlist{grid-template-columns:1fr}}
+section{padding-block:88px}
+@media (max-width:640px){section{padding-block:60px}}
+details.more.dmore{border-top:none;padding-top:0;margin-top:12px}
+details.more.dmore>summary{border:1px solid var(--line);background:#FFFFFF;padding:12px 20px;border-radius:99px;font-size:.95rem}
+#details .intro{margin-bottom:8px}
+/* ===== build journal ===== */
+#journal{background:linear-gradient(180deg,#FFFFFF 0%,#F2F8FB 100%)}
+.jrgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:8px}
+.jr{margin:0;background:#FFFFFF;border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.jr img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.jr figcaption{padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px}
+.jr figcaption b{font-size:.88rem;color:var(--ink)}
+.jr figcaption span{font-size:.8rem;line-height:1.4;color:var(--muted)}
+.jrfix{margin-top:28px;background:#06283A;color:#EAF3F7;border-radius:20px;padding:26px 28px}
+.jrfix h3{color:#FFFFFF;font-size:1.15rem}
+.jrfix ul{list-style:none;padding:0;margin:14px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.jrfix li{font-size:.92rem;line-height:1.5;color:#C9DEE8;padding-left:22px;position:relative}
+.jrfix li::before{content:"";position:absolute;left:0;top:.55em;width:9px;height:9px;border-radius:50%;background:#5FE0BC}
+.jrfix li b{color:#FFFFFF}
+.jrai{margin-top:14px;font-size:.88rem;line-height:1.55;color:var(--muted);border:1px dashed #BFD3DC;border-radius:14px;padding:12px 16px;background:#FFFFFF}
+.jrai b{color:var(--ink)}
+@media (max-width:1000px){.jrgrid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:640px){.jrgrid{grid-template-columns:1fr 1fr;gap:10px}.jrfix ul{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Sections">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="AquaSync AI, back to top"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 615 124" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="gnv" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#13A0C6"/><stop offset=".45" stop-color="#0B6FA4"/><stop offset="1" stop-color="#1DBE9C"/></linearGradient>
+<linearGradient id="dnv" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#5FC3EA"/><stop offset=".55" stop-color="#13A0C6"/><stop offset="1" stop-color="#46E0B5"/></linearGradient>
+<linearGradient id="tnv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B6FA4"/><stop offset=".5" stop-color="#13A0C6"/><stop offset="1" stop-color="#1DBE9C"/></linearGradient>
+<linearGradient id="tbnv" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5FC3EA"/><stop offset="1" stop-color="#46E0B5"/></linearGradient>
+<linearGradient id="bgnv" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#073A52"/><stop offset="1" stop-color="#03121C"/></linearGradient>
+</defs><g transform="translate(0 0) scale(1.0)">
+<path d="M50 2 C63 21 92 50 92 80 A42 42 0 0 1 8 80 C8 50 37 21 50 2 Z" fill="url(#dnv)"/>
+<path d="M27 60 C29 49 35 39 41 31" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/>
+<path d="M19 96 C28 87 37 87 46 96 C55 105 64 105 73 96" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M19 80 C28 67 37 67 46 80 C55 93.5 63.5 94 70.9 81.3" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="75.2" cy="73.6" r="6.2" fill="none" stroke="#fff" stroke-width="5"/>
+</g><path d="M128.369140625 88.0H141.986328125L146.416015625 74.669921875H169.26171875L173.52734375 88.0H187.513671875L166.0625 26.88671875H149.8203125ZM149.8203125 64.580078125 151.912109375 58.263671875C153.880859375 52.029296875 155.767578125 45.794921875 157.982421875 38.20703125C160.15625 45.794921875 162.04296875 52.029296875 163.9296875 58.263671875L165.98046875 64.580078125ZM232.1403125 105.14453125V44.6875H220.24578125V50.552734375H220.122734375C217.45671875 46.041015625 212.903984375 43.78515625 207.28484375 43.78515625C196.210625 43.78515625 188.622734375 53.013671875 188.622734375 66.302734375C188.622734375 79.87890625 196.0465625 88.90234375 207.366875 88.90234375C213.068046875 88.90234375 217.45671875 86.400390625 219.958671875 81.51953125H220.08171875V105.14453125ZM210.4840625 79.05859375C204.618828125 79.05859375 200.804375 74.423828125 200.804375 66.302734375C200.804375 58.181640625 204.618828125 53.546875 210.4840625 53.546875C216.595390625 53.546875 220.6559375 58.591796875 220.6559375 66.302734375C220.6559375 74.0546875 216.595390625 79.05859375 210.4840625 79.05859375ZM254.249375 88.90234375C260.48375 88.90234375 264.872421875 86.11328125 267.78453125 81.19140625V88.0H279.638046875V44.6875H267.579453125V68.763671875C267.579453125 75.490234375 264.093125 78.484375 259.08921875 78.484375C254.044296875 78.484375 251.1321875 75.408203125 251.1321875 69.583984375V44.6875H239.032578125V71.798828125C239.032578125 82.75 245.020859375 88.90234375 254.249375 88.90234375ZM299.77835937500004 88.73828125C306.42289062500004 88.73828125 310.15531250000004 86.11328125 312.45218750000004 81.888671875H312.61625000000004V88.0H324.42875000000004V58.6328125C324.42875000000004 49.36328125 317.62015625000004 43.78515625 305.76664062500004 43.78515625C293.87210937500004 43.78515625 286.81742187500004 49.4453125 286.28421875000004 58.38671875H297.64554687500004C297.93265625000004 55.064453125 300.88578125000004 52.767578125 305.39750000000004 52.767578125C309.82718750000004 52.767578125 312.49320312500004 54.982421875 312.49320312500004 58.181640625V58.46875C312.49320312500004 61.2578125 309.70414062500004 61.626953125 301.78812500000004 62.40625C292.76468750000004 63.2265625 284.88968750000004 66.015625 284.88968750000004 75.77734375C284.88968750000004 84.431640625 291.12406250000004 88.73828125 299.77835937500004 88.73828125ZM303.14164062500004 80.330078125C299.08109375000004 80.330078125 296.45609375000004 78.525390625 296.45609375000004 75.44921875C296.45609375000004 72.00390625 299.73734375000004 70.404296875 303.87992187500004 69.7890625C307.77640625000004 69.173828125 311.18070312500004 68.599609375 312.57523437500004 67.8203125V72.16796875C312.57523437500004 76.84375 308.96585937500004 80.330078125 303.14164062500004 80.330078125ZM354.699921875 88.984375C369.75265625 88.984375 378.94015625 81.724609375 378.94015625 69.953125C378.94015625 60.765625 373.156953125 55.392578125 360.113984375 52.64453125L354.24875 51.373046875C346.742890625 49.732421875 343.707734375 47.640625 343.707734375 43.8671875C343.707734375 39.396484375 348.09640625 36.279296875 354.33078125 36.279296875C360.89328125 36.279296875 365.199921875 39.84765625 365.65109375 45.630859375H377.46359375C377.094453125 33.326171875 368.358125 25.90234375 354.289765625 25.90234375C340.38546875 25.90234375 331.074921875 33.3671875 331.074921875 44.482421875C331.074921875 53.21875 336.94015625 58.837890625 349.039765625 61.462890625L355.47921875 62.857421875C363.231171875 64.5390625 366.430390625 66.8359375 366.430390625 70.7734375C366.430390625 75.53125 361.795625 78.607421875 354.781953125 78.607421875C346.94796875 78.607421875 342.231171875 74.669921875 342.067109375 67.943359375H329.88546875C329.88546875 81.232421875 339.031953125 88.984375 354.699921875 88.984375ZM385.46328125 105.14453125H393.461328125C400.187890625 105.14453125 404.371484375 101.904296875 407.11953125 94.685546875L426.191796875 44.6875H413.641015625L406.340234375 66.09765625C405.31484375 69.173828125 404.371484375 72.33203125 403.428125 75.44921875C402.52578125 72.33203125 401.54140625 69.21484375 400.55703125 66.09765625L393.297265625 44.6875H380.6234375L397.27578125 87.8359375L396.086328125 90.994140625C394.937890625 94.31640625 393.83046875 95.587890625 390.959375 95.587890625H385.46328125ZM441.328203125 63.923828125C441.328203125 57.197265625 444.81453125 54.203125 449.8184375 54.203125C454.863359375 54.203125 457.77546875 57.279296875 457.77546875 63.103515625V88.0H469.8340625V60.888671875C469.8340625 49.9375 463.886796875 43.78515625 454.65828125 43.78515625C448.42390625 43.78515625 444.035234375 46.57421875 441.123125 51.49609375V44.6875H429.22859375V88.0H441.328203125ZM496.577890625 88.984375C508.10328125 88.984375 516.3884375 81.724609375 516.921640625 71.716796875H505.15015625C504.370859375 76.26953125 501.6228125 79.22265625 496.741953125 79.22265625C490.671640625 79.22265625 487.02125 74.259765625 487.02125 66.384765625C487.02125 58.46875 490.630625 53.46484375 496.741953125 53.46484375C501.581796875 53.46484375 504.616953125 56.458984375 505.2321875 60.888671875H516.921640625C516.14234375 50.798828125 507.980234375 43.703125 496.577890625 43.703125C483.5759375 43.703125 474.839609375 52.97265625 474.839609375 66.384765625C474.839609375 79.796875 483.534921875 88.984375 496.577890625 88.984375Z" fill="#FFFFFF"/><path d="M532.7405468750001 88.0H548.7776562500001L552.5100781250001 76.228515625H574.2073437500001L577.8167187500001 88.0H594.3050000000001L573.1819531250001 26.88671875H553.7405468750001ZM556.2014843750001 64.703125 557.3089062500001 61.134765625C559.4417187500001 54.326171875 561.4104687500001 47.640625 563.5022656250001 40.134765625C565.5530468750001 47.640625 567.5217968750001 54.326171875 569.5315625000001 61.134765625L570.6389843750001 64.703125ZM611.5332031250001 26.88671875H596.7675781250001V88.0H611.5332031250001Z" fill="url(#tbnv)"/></svg></a>
+    <ul>
+      <li><a class="l" href="#judges">Quick view</a></li>
+      <li><a class="l" href="#problem">Problem</a></li>
+      <li><a class="l" href="#product">Product</a></li>
+      <li><a class="l" href="#how">How it works</a></li>
+      <li><a class="l" href="#impact">Impact</a></li>
+      <li><a class="l" href="#journal">Build journal</a></li>
+      <li><a class="l" href="#details">Details</a></li>
+      <li><a class="l" href="#contact">Contact</a></li>
+    </ul>
+    <a class="go" href="#demo">Try the demo</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="heroCanvas" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <p class="kicker">AIMS 2026 &nbsp;·&nbsp; AI for Responsible Entrepreneurship</p>
+      <h1>Every drop, <span>measured.</span></h1>
+      <p class="lede">AquaSync AI treats a small factory's wastewater by itself. It <b>doses chemicals in measured pulses</b>, runs the aerator <b>only as hard as the water needs</b>, and reports the savings to the owner's phone.</p>
+      <div class="ctas">
+        <a class="btn light" href="#demo">Try the live demo</a>
+        <a class="tlink" href="#how">See how it works</a>
+      </div>
+    </div>
+    <div class="live" role="group" aria-label="Simulated live reading from the treatment tank">
+      <div class="live-top"><span><i class="pulse"></i>Tank T-100</span><span>simulated</span></div>
+      <div class="live-ph"><strong id="hPh">7.20</strong><small>pH</small></div>
+      <div class="live-state" id="hState">In the safe range</div>
+      <svg class="spark" viewBox="0 0 200 46" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="14" width="200" height="15" fill="rgba(94,211,160,.14)"/>
+        <path id="hSpark" fill="none" stroke="#5FC3EA" stroke-width="2" vector-effect="non-scaling-stroke"/>
+      </svg>
+      <dl>
+        <dt>Aerator speed</dt><dd id="hAer">42%</dd>
+        <dt>Last action</dt><dd id="hEvt">Watching</dd>
+      </dl>
+      <p class="fine">Runs the same pulse logic as the real controller.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="judges" class="judges" aria-labelledby="jTitle">
+  <div class="wrap">
+    <div class="jhead">
+      <h2 id="jTitle">AquaSync AI <span class="gw">in one look.</span></h2>
+      <p class="jteam"><b>Group 4</b> · Muhammad Akmal Fahmi Bin Mohd Fairus &amp; Muhammad Ikhwan Bin Azhar · IIUM Gombak</p>
+    </div>
+    <p class="jlead">A low-cost smart controller that <b>automatically neutralises a small factory's industrial wastewater and controls its aeration</b> before discharge. It replaces dosing by eye, cutting chemical and electricity costs while keeping the factory within the law.</p>
+
+    <div class="jwhy">
+      <div class="jw">
+        <p class="jwn">96.1%</p>
+        <p class="jwt">of Malaysian businesses are MSMEs, including 51,481 manufacturers.</p>
+        <p class="jsrc"><a href="https://www.oecd.org/en/publications/financing-smes-and-entrepreneurs-2026_075d8058-en/full-report/malaysia_7e143185.html" target="_blank" rel="noopener">DOSM via OECD, 2024</a> · <a href="https://www.dosm.gov.my/portal-main/release-content/economic-census-2023-profile-of-small-and-medium-enterprises" target="_blank" rel="noopener">DOSM Census 2023</a></p>
+      </div>
+      <div class="jw">
+        <p class="jwn">RM 10 mil</p>
+        <p class="jwt">maximum fine for polluting rivers since July 2024, with mandatory jail.</p>
+        <p class="jsrc"><a href="https://malaysia.ahk.de/en/information-hub-post/newsroom/upcoming-changes-in-malaysian-environmental-law-2024" target="_blank" rel="noopener">Environmental Quality (Amendment) Act 2024</a></p>
+      </div>
+      <div class="jw">
+        <p class="jwn">pH 6.0–9.0</p>
+        <p class="jwt">legal window for factory effluent. Industrial discharge is a main river polluter.</p>
+        <p class="jsrc"><a href="https://epd.sabah.gov.my/v3/wp-content/uploads/2022/11/AnnexB.pdf" target="_blank" rel="noopener">Effluent Regulations 2009</a> · <a href="https://www.thestar.com.my/news/nation/2024/11/05/fewer-polluted-rivers-nationwide-this-year-says-doe" target="_blank" rel="noopener">DOE, 2024</a></p>
+      </div>
+    </div>
+
+    <ul class="jlist">
+      <li><b>Treats industrial effluent</b>, not toilet sewage. <a href="https://leap.unep.org/en/countries/my/national-legislation/environmental-quality-industrial-effluent-regulations-2009" target="_blank" rel="noopener">Regulation</a></li>
+      <li><b>The AI learns each tank's response</b> and sizes every dose, so it never overshoots. <a href="#demo">Try it</a></li>
+      <li><b>Bench-tested:</b> air pump 30% → 54% by itself as water clouded; stops dosing on faults. <a href="#how">See results</a></li>
+      <li><b>≈ RM 600 prototype</b> · ≈ RM 14,000 factory version · RM 10,000/yr saved · 17-month payback. <a href="#calc">Cost model</a></li>
+    </ul>
+    <p class="jnote"><b>Honest limits:</b> covers the neutralisation and aeration stage only. Savings are modelled until trials confirm them.</p>
+    <div class="jdl"><a href="dashboard/">Live dashboard (demo)</a><a href="AquaSync_AI_Poster_A1.pdf" download>Poster (PDF)</a><a href="AquaSync_ROI_Model.xlsx" download>Cost model (Excel)</a></div>
+  </div>
+</section>
+<section id="problem">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">The problem</span>
+      <h2>Small factories clean their wastewater by <span class="gw">guessing.</span></h2>
+      <p class="lead">Dye houses, metal finishers and food plants make chemical wastewater every day. Most can't afford automatic treatment, so chemicals are added by eye.</p>
+    </div>
+    <div class="rule3">
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L5 18a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 15h9"/></svg></span><h3>Chemical poured by eye</h3><p>Workers add extra neutraliser to be safe. The excess is wasted money, and it turns into sludge that costs more to throw away.</p></div>
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><h3>Pumps at full power, all day</h3><p>Air blowers run flat out around the clock, even when the water in the tank is already clean.</p></div>
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8c2 0 2-1.5 4-1.5S8 8 10 8s2-1.5 4-1.5S16 8 18 8s2-1.5 4-1.5"/><path d="M2 13c2 0 2-1.5 4-1.5S8 13 10 13s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/><path d="M2 18c2 0 2-1.5 4-1.5S8 18 10 18s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5"/></svg></span><h3>One bad batch reaches the river</h3><p>When the mix is wrong, acidic or alkaline water leaves the factory. The owner is fined and the river carries the damage.</p></div>
+    </div>
+    <div class="split">
+      <div>
+        <span class="label">Why guessing fails</span>
+        <h3 style="margin-top:12px">The last few drops make <span class="gw">all the difference.</span></h3>
+        <p>pH doesn't change evenly. While the water is very acidic, adding base barely moves the reading. Near neutral, a few extra drops push it past the limit, so a fixed dose poured by hand overshoots.</p>
+        <p>AquaSync adds small pulses and checks the water after each one, so it stops inside the safe band.</p>
+      </div>
+      <figure class="frame">
+        <svg id="curve" viewBox="0 0 480 300" role="img" aria-label="Titration curve: pH stays flat, then jumps sharply near neutral. The 6.5 to 8.5 target band is narrow."></svg>
+        <figcaption>pH as base is added to acidic wastewater. Green is AquaSync's target.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="product" id="product">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">The product</span>
+      <h2>One small box on the tank <span class="gw">they already have.</span></h2>
+      <p class="lead">Two probes watch the water, a RM 25 computer decides, and three pumps act. No new plant, no plumbing work.</p>
+    </div>
+    <div class="shot"><span class="pin" style="left:23%;top:7%">Control box</span><span class="pin" style="left:51%;top:27%">Dosing pumps</span><span class="pin" style="left:77%;top:43%">Tank and probes</span>
+      <svg class="rig" viewBox="0 60 1200 600" role="img" aria-label="Front view of the AquaSync AI prototype: raised control box with clear lid and emergency stop on the left, two dosing pumps above labelled acid and base bottles in the middle, and the treatment tank with pH and turbidity probes on a lab stand in a spill tray on the right.">
+      <!-- table + base -->
+      <rect x="30" y="620" width="1140" height="12" fill="var(--line)"/>
+      <rect x="70" y="598" width="1060" height="22" rx="3" class="board"/>
+
+      <!-- back panel -->
+      <rect x="100" y="120" width="360" height="478" rx="4" class="acr"/>
+      <rect x="112" y="580" width="44" height="18" class="metal"/><rect x="404" y="580" width="44" height="18" class="metal"/>
+
+      <!-- power cable to adapter -->
+      <path class="cable" stroke-width="5" d="M113 268H90Q78 268 78 280V604Q78 612 68 612H30"/>
+      <text x="32" y="650" class="t-s">to power supply</text>
+
+      <!-- aerator cable (behind bottles) -->
+      <path class="cable" stroke-width="5" d="M260 352V566Q260 586 280 586H748Q764 586 764 570V354Q764 340 778 340H806Q818 340 818 352V540"/>
+      <!-- pump power cable -->
+      <path class="cable" stroke-width="5" d="M320 352V450Q320 470 340 470H497Q515 470 515 452V332Q515 318 529 318H552"/>
+      <!-- sensor bundle in spiral wrap -->
+      <path class="cable" stroke-width="8" d="M380 352V425Q380 445 400 445H480Q500 445 500 425V118Q500 98 520 98H900Q920 98 920 118V214"/>
+      <path class="spiral" stroke-width="8" d="M380 352V425Q380 445 400 445H480Q500 445 500 425V118Q500 98 520 98H900Q920 98 920 118V214"/>
+      <path class="cable" stroke-width="4" d="M920 140Q920 128 932 128H966Q978 128 978 140V240"/>
+
+      <!-- ===== control box ===== -->
+      <rect x="125" y="150" width="310" height="190" rx="8" class="abs"/>
+      <!-- inside -->
+      <rect x="150" y="174" width="72" height="44" rx="2" class="pcbb"/>
+      <rect x="157" y="181" width="32" height="15" fill="#0B0D10"/><text x="173" y="192.5" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#FF5A5A" text-anchor="middle">5.00</text>
+      <rect x="196" y="180" width="18" height="10" fill="#2F6FD6"/><circle cx="208" cy="206" r="7" fill="#2A2F36"/>
+      <rect x="150" y="230" width="72" height="42" rx="2" class="perf"/>
+      <g fill="#E8D2A8" stroke="#7C5E1E" stroke-width=".8"><rect x="158" y="240" width="18" height="6" rx="3"/><rect x="158" y="256" width="18" height="6" rx="3"/><rect x="190" y="240" width="18" height="6" rx="3"/><rect x="190" y="256" width="18" height="6" rx="3"/></g>
+      <rect x="150" y="283" width="72" height="20" rx="2" class="wago"/>
+      <g class="lever"><rect x="155" y="286" width="9" height="8"/><rect x="168" y="286" width="9" height="8"/><rect x="181" y="286" width="9" height="8"/><rect x="194" y="286" width="9" height="8"/><rect x="207" y="286" width="9" height="8"/></g>
+      <rect x="235" y="172" width="96" height="136" rx="3" class="pcbk"/>
+      <rect x="238" y="178" width="12" height="124" class="term"/><rect x="316" y="178" width="12" height="124" class="term"/>
+      <rect x="256" y="186" width="54" height="108" rx="2" fill="#14181D" stroke="#454B52"/>
+      <rect x="263" y="192" width="40" height="32" rx="2" class="metal"/>
+      <rect x="274" y="290" width="18" height="9" class="metal"/><circle cx="300" cy="252" r="2.5" fill="#4DA3FF"/>
+      <rect x="345" y="172" width="78" height="72" rx="2" class="pcbb"/>
+      <g class="relay"><rect x="349" y="178" width="15" height="28" rx="1"/><rect x="367.5" y="178" width="15" height="28" rx="1"/><rect x="386" y="178" width="15" height="28" rx="1"/><rect x="404.5" y="178" width="15" height="28" rx="1"/></g>
+      <rect x="349" y="212" width="70" height="12" class="term"/>
+      <g fill="#FF5A5A"><circle cx="356" cy="234" r="2"/><circle cx="374" cy="234" r="2"/><circle cx="393" cy="234" r="2"/><circle cx="411" cy="234" r="2"/></g>
+      <rect x="345" y="256" width="78" height="48" rx="2" class="pcbg"/>
+      <rect x="350" y="262" width="26" height="12" class="termb"/><rect x="392" y="262" width="26" height="12" class="termb"/><rect x="372" y="284" width="16" height="11" fill="#0B0D10"/>
+      <path class="wo" d="M222 198H238"/><path class="wb" d="M222 251H238"/><path class="wv" d="M328 196H345"/><path class="wv" d="M328 282H345"/>
+      <!-- lid -->
+      <rect x="135" y="160" width="290" height="150" rx="4" class="lid"/>
+      <path class="glare" stroke-width="12" d="M152 300L230 166"/><path class="glare" stroke-width="4" d="M178 300L256 166"/>
+      <g class="metal"><circle cx="142" cy="167" r="3"/><circle cx="418" cy="167" r="3"/><circle cx="142" cy="303" r="3"/><circle cx="418" cy="303" r="3"/></g>
+      <text x="280" y="331" class="t-m" text-anchor="middle">AQUASYNC AI · CONTROL UNIT</text>
+      <!-- E-stop -->
+      <rect x="378" y="134" width="44" height="16" rx="3" fill="#F2C230" stroke="var(--ink)"/>
+      <path d="M372 134Q400 104 428 134Z" fill="#D32F2F" stroke="var(--ink)" stroke-width="1.5"/>
+      <!-- side ports -->
+      <rect x="113" y="176" width="12" height="28" rx="2" class="dark"/><rect x="115" y="181" width="8" height="8" fill="#FF5A5A"/>
+      <rect x="111" y="218" width="14" height="24" rx="3" class="dark"/>
+      <rect x="115" y="260" width="10" height="16" class="dark"/>
+      <!-- glands -->
+      <g fill="#7E8A94" stroke="var(--ink)" stroke-width="1"><path d="M191 340h18l-3 12h-12z"/><path d="M251 340h18l-3 12h-12z"/><path d="M311 340h18l-3 12h-12z"/><path d="M371 340h18l-3 12h-12z"/></g>
+
+      <!-- ===== pump stand ===== -->
+      <rect x="528" y="360" width="6" height="238" class="metal"/><rect x="696" y="360" width="6" height="238" class="metal"/>
+      <rect x="520" y="250" width="190" height="110" rx="4" class="acr"/>
+      <!-- bottles -->
+      <g>
+        <rect x="545" y="470" width="70" height="128" rx="10" class="bottle"/>
+        <rect x="547" y="505" width="66" height="91" rx="8" fill="var(--acid)" opacity=".16"/>
+        <rect x="568" y="455" width="24" height="17" class="bottle"/>
+        <rect x="565" y="446" width="30" height="12" rx="2" fill="var(--acid)" stroke="var(--ink)"/>
+        <rect x="552" y="520" width="56" height="36" rx="3" fill="var(--acid)"/>
+        <text x="580" y="536" class="t-w" text-anchor="middle">ACID</text><text x="580" y="549" class="t-wl" text-anchor="middle">→ P-201</text>
+      </g>
+      <g>
+        <rect x="625" y="470" width="70" height="128" rx="10" class="bottle"/>
+        <rect x="627" y="505" width="66" height="91" rx="8" fill="var(--base)" opacity=".16"/>
+        <rect x="648" y="455" width="24" height="17" class="bottle"/>
+        <rect x="645" y="446" width="30" height="12" rx="2" fill="var(--base)" stroke="var(--ink)"/>
+        <rect x="632" y="520" width="56" height="36" rx="3" fill="var(--base)"/>
+        <text x="660" y="536" class="t-w" text-anchor="middle">BASE</text><text x="660" y="549" class="t-wl" text-anchor="middle">→ P-202</text>
+      </g>
+      <!-- tubes -->
+      <path class="tA" d="M580 446C580 400 565 380 565 334"/>
+      <path class="tB" d="M660 446C660 400 645 380 645 334"/>
+      <path class="tA" d="M587 276V242Q587 230 599 230H838Q850 230 850 242V386"/>
+      <path class="tB" d="M667 276V257Q667 245 679 245H818Q830 245 830 257V386"/>
+      <ellipse cx="850" cy="394" rx="3" ry="4" fill="var(--tube-acid)"/><ellipse cx="830" cy="394" rx="3" ry="4" fill="var(--tube-base)"/>
+      <rect x="760" y="224" width="26" height="12" rx="6" fill="#EDEFF1" stroke="var(--ink)"/>
+      <rect x="728" y="239" width="26" height="12" rx="6" fill="#EDEFF1" stroke="var(--ink)"/>
+      <!-- pumps -->
+      <g>
+        <rect x="550" y="276" width="50" height="58" rx="6" class="dark"/>
+        <circle cx="575" cy="302" r="19" fill="var(--glass)" stroke="#9AA6B2" stroke-width="1.5"/>
+        <circle cx="575" cy="302" r="6" class="metal"/>
+        <g fill="#E5E9ED"><circle cx="575" cy="290" r="3.5"/><circle cx="585" cy="308" r="3.5"/><circle cx="565" cy="308" r="3.5"/></g>
+        <text x="575" y="349" class="t-m" text-anchor="middle">P-201</text>
+      </g>
+      <g>
+        <rect x="630" y="276" width="50" height="58" rx="6" class="dark"/>
+        <circle cx="655" cy="302" r="19" fill="var(--glass)" stroke="#9AA6B2" stroke-width="1.5"/>
+        <circle cx="655" cy="302" r="6" class="metal"/>
+        <g fill="#E5E9ED"><circle cx="655" cy="290" r="3.5"/><circle cx="665" cy="308" r="3.5"/><circle cx="645" cy="308" r="3.5"/></g>
+        <text x="655" y="349" class="t-m" text-anchor="middle">P-202</text>
+      </g>
+
+      <!-- ===== tank side ===== -->
+      <rect x="760" y="582" width="360" height="16" rx="2" class="tray"/>
+      <rect x="790" y="360" width="280" height="222" rx="3" class="tank"/>
+      <rect x="792" y="405" width="276" height="175" class="h2o"/>
+      <path d="M792 405H1068" stroke="#FFFFFF" stroke-width="2" opacity=".7"/>
+      <text x="1062" y="396" class="t-m" text-anchor="end">T-100</text>
+      <!-- stand -->
+      <rect x="1040" y="568" width="76" height="14" rx="2" class="metald"/>
+      <rect x="1094" y="150" width="8" height="420" class="metal"/>
+      <rect x="905" y="246" width="193" height="6" class="metal"/>
+      <rect x="1086" y="240" width="24" height="18" rx="3" class="metald"/>
+      <!-- pH probe -->
+      <rect x="913" y="212" width="14" height="220" rx="4" class="dark"/>
+      <rect x="915" y="430" width="10" height="34" fill="var(--glass)" stroke="var(--ink)" stroke-width=".8"/>
+      <circle cx="920" cy="468" r="7" fill="var(--glass)" stroke="var(--ink)" stroke-width=".8"/>
+      <rect x="906" y="240" width="28" height="18" rx="3" class="metald"/>
+      <text x="934" y="522" class="t-m">AIT-101</text>
+      <!-- turbidity -->
+      <rect x="974" y="238" width="8" height="152" class="dark"/>
+      <rect x="964" y="388" width="28" height="78" rx="5" class="dark"/>
+      <rect x="968" y="438" width="20" height="24" fill="var(--glass)" stroke="#9AA6B2"/>
+      <rect x="964" y="240" width="28" height="18" rx="3" class="metald"/>
+      <text x="998" y="420" class="t-m">AIT-102</text>
+      <!-- aerator pump + bubbles -->
+      <rect x="800" y="540" width="40" height="36" rx="8" class="dark"/>
+      <rect x="840" y="548" width="14" height="8" class="dark"/>
+      <g fill="#FFFFFF" fill-opacity=".75" stroke="var(--water)" stroke-width="1"><circle cx="868" cy="534" r="4"/><circle cx="884" cy="510" r="3"/><circle cx="876" cy="486" r="5"/><circle cx="894" cy="462" r="3"/><circle cx="884" cy="436" r="4"/><circle cx="900" cy="418" r="2.5"/></g>
+
+      </svg>
+    </div>
+    <div class="parts">
+      <div><span class="pos">Left</span><b>Control box</b><span>ESP32 controller, relays and motor driver behind a clear lid, with a red emergency stop on top.</span></div>
+      <div><span class="pos">Middle</span><b>Dosing pumps</b><span>Two peristaltic pumps feed acid and base in measured pulses from labelled bottles.</span></div>
+      <div><span class="pos">Right</span><b>Tank and probes</b><span>pH and turbidity probes on a lab stand, an aerator to mix, all in a spill tray.</span></div>
+    </div>
+
+    
+  </div>
+</section>
+
+<section id="how" class="dk">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">How it works</span>
+      <h2>Sense, decide, act, report. Every second.</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Read the water</h3><p>The pH and turbidity probes are read five times a second.</p></div>
+      <div class="step"><span class="n">02</span><h3>Work out the dose</h3><p>If pH leaves 6.5–8.5, the controller sizes a pulse from how the tank reacted last time.</p></div>
+      <div class="step"><span class="n">03</span><h3>Pulse, then wait</h3><p>The acid or base pump runs for that pulse, then waits ten seconds for the water to mix.</p></div>
+      <div class="step"><span class="n">04</span><h3>Tell the owner</h3><p>Readings, doses and alerts go to AquaSync's own dashboard on the owner's phone, served by the ESP32 itself. No cloud needed.</p></div>
+    </div>
+
+    <div class="ai" id="ai">
+      <div>
+        <span class="st test">Testing</span>
+        <h3>It learns the right dose.</h3>
+        <p>After every pulse it measures how far the pH moved and uses that to size the next one. Each tank behaves differently, so it keeps learning.</p>
+        <p class="eg">pulse = gap to target ÷ learned response</p>
+      </div>
+      <div>
+        <span class="st ok">Working</span>
+        <h3>It saves pump power.</h3>
+        <p>Cloudy water needs more mixing. The aerator follows the turbidity reading instead of running flat out all day.</p>
+        <p class="eg">bench test: cloudier water, speed 30% → 54%</p>
+      </div>
+      <div>
+        <span class="st ok">Working</span>
+        <h3>It spots faults.</h3>
+        <p>If a pump runs three times and the pH barely moves, it stops dosing and alerts the operator: the bottle may be empty or a tube blocked.</p>
+        <p class="eg">next: anomaly model for slow probe drift</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo" id="demo">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">Live demo</span>
+      <h2>Try the controller <span class="gw">yourself.</span></h2>
+      <p class="lead">The same logic as the real ESP32, on a simulated tank. Pour in dirty water and watch it correct. Then empty the base bottle and see the fault detector step in.</p>
+    </div>
+    <div class="sim">
+      <div class="panel">
+        <div>
+          <h3>Add wastewater</h3>
+          <div class="row" style="margin-top:12px">
+            <button class="chip acid" id="addAcid" type="button">+ Acidic</button>
+            <button class="chip base" id="addBase" type="button">+ Alkaline</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="turb"><span>Cloudiness</span><output id="turbOut">40 NTU</output></label>
+          <input type="range" id="turb" min="0" max="100" value="40">
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <h3>Conditions</h3>
+          <label class="switch"><input type="checkbox" id="auto" checked> Automatic control</label>
+          <label class="switch"><input type="checkbox" id="emptyBase"> Base bottle is empty</label>
+        </div>
+        <div class="row">
+          <button class="chip" id="reset" type="button">Reset tank</button>
+          <button class="chip" id="ack" type="button" hidden>Acknowledge alarm</button>
+        </div>
+      </div>
+      <div class="screen">
+        <div class="readouts">
+          <div class="ro"><small>pH</small><strong id="phOut">7.00</strong><div class="stt" id="phState">in band</div></div>
+          <div class="ro"><small>Acid pump</small><strong id="aOut" class="off">OFF</strong><div class="stt muted" id="aMl">0.0 mL</div></div>
+          <div class="ro"><small>Base pump</small><strong id="bOut" class="off">OFF</strong><div class="stt muted" id="bMl">0.0 mL</div></div>
+          <div class="ro"><small>Aerator</small><strong id="aerOut">58%</strong><div class="stt muted" id="aerSave">≈ 80% less power</div></div>
+        </div>
+        <div class="alert" id="alarm" role="alert">Dosing stopped. The pH didn't respond to three base pulses. Check the base bottle and tubing, then acknowledge.</div>
+        <canvas id="chart" aria-label="pH over the last 60 seconds"></canvas>
+        <div class="log" id="log" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="impact" class="dk">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">Impact</span>
+      <h2>Compliance that pays for itself.</h2>
+      <p class="lead">Owners buy a green tool when it lowers the monthly bill. Modelled for a small textile dye house: 50 m³ of wastewater a day, one 11 kW air blower, TNB medium-voltage tariff.</p>
+    </div>
+    <div class="figs">
+      <div><div class="fig">RM 10k</div><h3>Saved every year</h3><p>RM 12,500 less on chemicals, electricity and sludge, minus RM 2,500 to run the system.</p></div>
+      <div><div class="fig">17 mo</div><h3>To pay for itself</h3><p>On about RM 14,000 installed, with industrial probes and a speed drive. Bigger plants pay back sooner.</p></div>
+      <div><div class="fig">18 t</div><h3>CO₂ avoided a year</h3><p>From 24,000 kWh saved, at Peninsular Malaysia's grid factor of 0.74 t CO₂ per MWh.</p></div>
+    </div>
+
+    <details class="more">
+      <summary>See scenarios and plant sizes</summary>
+    <div class="two">
+      <div class="scroll">
+        <table class="tbl">
+          <caption>If results are better or worse</caption>
+          <thead><tr><th>Case</th><th>Chemical cut</th><th>Energy cut</th><th class="n">Saved / yr</th><th class="n">Payback</th></tr></thead>
+          <tbody>
+            <tr><td>Cautious</td><td class="mono">10%</td><td class="mono">15%</td><td class="n">RM 4,470</td><td class="n">38 mo</td></tr>
+            <tr class="hl"><td>Expected</td><td class="mono">20%</td><td class="mono">25%</td><td class="n">RM 10,000</td><td class="n">17 mo</td></tr>
+            <tr><td>Good</td><td class="mono">30%</td><td class="mono">35%</td><td class="n">RM 15,530</td><td class="n">11 mo</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="scroll">
+        <table class="tbl">
+          <caption>Bigger blower, faster payback</caption>
+          <thead><tr><th>Blower</th><th class="n">Installed cost</th><th class="n">Payback</th></tr></thead>
+          <tbody>
+            <tr><td class="mono">5.5 kW</td><td class="n">RM 12,700</td><td class="n">24 mo</td></tr>
+            <tr class="hl"><td class="mono">11 kW</td><td class="n">RM 14,000</td><td class="n">17 mo</td></tr>
+            <tr><td class="mono">22 kW</td><td class="n">RM 16,300</td><td class="n">11 mo</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </details>
+
+  </div>
+</section>
+
+<section id="calc">
+  <div class="wrap">
+    <div class="fm" id="model">
+      <div class="fm-head">
+        <div>
+          <h3>Check the numbers <span class="gw">yourself.</span></h3>
+          <p>The AquaSync ROI workbook, running in the page with the same formulas as the Excel file. Change any blue number.</p>
+        </div>
+        <div class="fm-actions">
+          <a class="chip" style="text-decoration:none" href="AquaSync_ROI_Model.xlsx" download>Download Excel model</a>
+        </div>
+      </div>
+      <details class="more fmmore">
+        <summary>Open the calculator</summary>
+        <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><button class="chip" type="button" id="fmReset">Reset</button></div>
+      <div class="fm-grid">
+        <div class="fm-inputs">
+          <fieldset><legend>Plant</legend>
+            <label for="f_kw">Air blower power <span>kW</span></label><input id="f_kw" type="number" step="0.5" min="0">
+            <label for="f_hrs">Blower hours per day <span>h</span></label><input id="f_hrs" type="number" step="1" min="0" max="24">
+            <label for="f_aerdays">Blower days per year <span>days</span></label><input id="f_aerdays" type="number" step="1" min="0" max="366">
+            <label for="f_days">Production days per year <span>days</span></label><input id="f_days" type="number" step="1" min="0" max="366">
+          </fieldset>
+          <fieldset><legend>Chemicals and sludge today</legend>
+            <label for="f_naoh">Caustic soda used <span>kg/day</span></label><input id="f_naoh" type="number" step="0.5" min="0">
+            <label for="f_naohp">Caustic soda price <span>RM/kg</span></label><input id="f_naohp" type="number" step="0.1" min="0">
+            <label for="f_acid">Acid used <span>kg/day</span></label><input id="f_acid" type="number" step="0.5" min="0">
+            <label for="f_acidp">Acid price <span>RM/kg</span></label><input id="f_acidp" type="number" step="0.1" min="0">
+            <label for="f_sludge">Sludge produced <span>t/month</span></label><input id="f_sludge" type="number" step="0.1" min="0">
+            <label for="f_sludgep">Sludge disposal <span>RM/t</span></label><input id="f_sludgep" type="number" step="50" min="0">
+          </fieldset>
+          <fieldset><legend>Electricity</legend>
+            <label for="f_tariff">TNB energy charge <span>RM/kWh</span></label><input id="f_tariff" type="number" step="0.0001" min="0">
+            <label for="f_gef">Grid emission factor <span>t/MWh</span></label><input id="f_gef" type="number" step="0.001" min="0">
+          </fieldset>
+          <fieldset><legend>AquaSync savings</legend>
+            <label for="f_chem">Chemical reduction <span>%</span></label><input id="f_chem" type="number" step="1" min="0" max="100">
+            <label for="f_energy">Blower energy reduction <span>%</span></label><input id="f_energy" type="number" step="1" min="0" max="100">
+            <label for="f_sred">Sludge reduction <span>%</span></label><input id="f_sred" type="number" step="1" min="0" max="100">
+          </fieldset>
+          <fieldset><legend>System cost</legend>
+            <label for="f_capex">Installed cost <span>RM</span></label><input id="f_capex" type="number" step="100" min="0">
+            <label for="f_opex">Running cost per year <span>RM</span></label><input id="f_opex" type="number" step="100" min="0">
+          </fieldset>
+        </div>
+        <div>
+          <table class="tbl">
+            <thead><tr><th>Result</th><th class="n">Value</th></tr></thead>
+            <tbody>
+              <tr><td>Chemical spend today</td><td class="n" id="o_bchem"></td></tr>
+              <tr><td>Blower electricity today</td><td class="n" id="o_bkwh"></td></tr>
+              <tr><td>Blower electricity cost today</td><td class="n" id="o_belec"></td></tr>
+              <tr><td>Sludge disposal today</td><td class="n" id="o_bsl"></td></tr>
+              <tr><td>Saving on chemicals</td><td class="n" id="o_schem"></td></tr>
+              <tr><td>Saving on electricity</td><td class="n" id="o_selec"></td></tr>
+              <tr><td>Saving on sludge</td><td class="n" id="o_ssl"></td></tr>
+              <tr><td>Total saving</td><td class="n" id="o_gross"></td></tr>
+              <tr class="hl"><td>Saving after running cost</td><td class="n" id="o_net"></td></tr>
+              <tr class="hl"><td>Payback period</td><td class="n" id="o_pay"></td></tr>
+              <tr class="hl"><td>Net benefit after 3 years</td><td class="n" id="o_3y"></td></tr>
+              <tr><td>Return after 3 years</td><td class="n" id="o_roi"></td></tr>
+              <tr><td>Electricity saved</td><td class="n" id="o_kwh"></td></tr>
+              <tr class="hl"><td>CO₂ avoided</td><td class="n" id="o_co2"></td></tr>
+              <tr><td>Chemicals saved</td><td class="n" id="o_kg"></td></tr>
+            </tbody>
+          </table>
+          <p class="note">Sources: TNB Medium Voltage General tariff from 1 July 2025 (29.83 sen/kWh); Energy Commission grid emission factor, Peninsular Malaysia 2024 (0.740 t CO₂/MWh). Plant size, chemical use, prices and system cost are planning assumptions until replaced with a real factory's records and supplier quotes.</p>
+        </div>
+      </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">Safe and responsible AI</span>
+      <h2>Built to stop <span class="gw">safely.</span></h2>
+      <p class="lead">Chemicals can harm people and rivers if dosing goes wrong, so the AI only acts inside hard limits.</p>
+    </div>
+    <div class="safe">
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.3 17a9 9 0 1 1 17.4 0"/></svg></span><h3>Fixed safety limits</h3><p>Pulse length, total pump time per hour and pH alarm levels are set in the code. The AI can only choose inside them.</p></div>
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><h3>A person stays in charge</h3><p>Any fault stops dosing and asks the operator. Manual mode is one tap away, and a red stop button sits on the box.</p></div>
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span><h3>Every action is explained</h3><p>Each pulse is logged with its reason, for example "pH 5.9, below 6.5, base pulse 1.8 s", so workers can see why it acted.</p></div>
+      <div><span class="badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><h3>Data stays with the factory</h3><p>Process data belongs to the plant. Reports share only the totals needed for inspections and green loans.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="journal" aria-labelledby="jrTitle">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">Build journal</span>
+      <h2 id="jrTitle">Built by hand, <span class="gw">step by step.</span></h2>
+      <p class="lead">Real photos from the IIUM electronics lab, from stripboard to first full test.</p>
+    </div>
+    <div class="jrgrid">
+      <figure class="jr"><img src="journal/04_layout.jpg" alt="Stripboard layout: Headers placed, copper tracks cut between ESP32 rows." loading="lazy" width="720" height="900"><figcaption><b>Stripboard layout</b><span>Headers placed, copper tracks cut between ESP32 rows.</span></figcaption></figure>
+      <figure class="jr"><img src="journal/06_assembly.jpg" alt="First assembly: ESP32, relays, pH board and MOSFET together." loading="lazy" width="720" height="900"><figcaption><b>First assembly</b><span>ESP32, relays, pH board and MOSFET together.</span></figcaption></figure>
+      <figure class="jr"><img src="journal/07_calibration.jpg" alt="Calibration: Probe soaking in pH 4.00 buffer." loading="lazy" width="720" height="900"><figcaption><b>Calibration</b><span>Probe soaking in pH 4.00 buffer.</span></figcaption></figure>
+      <figure class="jr"><img src="journal/08_wiring.jpg" alt="First full test: Messy, but every part worked." loading="lazy" width="720" height="900"><figcaption><b>First full test</b><span>Messy, but every part worked.</span></figcaption></figure>
+    </div>
+    <div class="jrfix">
+      <h3>What went wrong, and how we fixed it</h3>
+      <ul>
+        <li><b>The laptop couldn't see the ESP32.</b> Installed the missing CP2102 USB driver.</li>
+        <li><b>The code wouldn't compile.</b> Wrong board package; switched to Espressif's ESP32 package.</li>
+        <li><b>Uploads failed with "wrong boot mode".</b> D2 is a boot pin; we unplug it while uploading.</li>
+        <li><b>The pH reading didn't change in any liquid.</b> The pH board was saturated; we reset its offset with a BNC short test.</li>
+        <li><b>A wire melted.</b> A short between supply and ground; we added a fuse and thicker 20 AWG wire.</li>
+        <li><b>Power was too fragile.</b> Moved from an LM2596 to a Mean Well RD-65A for steady 5 V and 12 V.</li>
+      </ul>
+    </div>
+    <p class="jrai"><b>How we used AI:</b> AI tools helped us write the firmware, design this website, the poster and the video, and polish the writing. We chose the parts, built, soldered, wired, calibrated and tested everything ourselves, and we can explain every part of it.</p>
+  </div>
+</section>
+
+<section class="details" id="details" style="padding-block:72px 40px">
+  <div class="wrap">
+    <div class="intro">
+      <span class="label">Technical details</span>
+      <h2>For a closer <span class="gw">look.</span></h2>
+    </div>
+
+    <details class="more dmore"><summary>System diagram</summary>
+    <div class="dgrid" style="margin-top:24px">
+      <aside><h3>System diagram</h3><p>How the probes, controller, pumps and phone connect.</p></aside>
+      <div>
+        <div class="diagram"><svg viewBox="0 0 960 360" role="img" aria-label="Process diagram of the AquaSync AI system">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" class="d-arrow"/></marker>
+          <marker id="as" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" class="d-arrow-s"/></marker>
+        </defs>
+        <!-- tank -->
+        <rect x="40" y="170" width="200" height="130" class="d-box"/>
+        <rect x="41" y="200" width="198" height="99" class="d-water"/>
+        <text x="50" y="190" class="d-tag">T-100</text>
+        <text x="140" y="270" text-anchor="middle" class="d-lbl">Treatment tank</text>
+        <text x="140" y="286" text-anchor="middle" class="d-sub">bench rig: 3–4 L</text>
+        <!-- inflow -->
+        <path d="M0 215 H40" class="d-pipe" marker-end="url(#ah)"/>
+        <text x="2" y="207" class="d-sub">in</text>
+        <!-- probes -->
+        <path d="M100 240 V150" class="d-pipe"/><circle cx="100" cy="240" r="5" class="d-box"/>
+        <path d="M170 240 V150" class="d-pipe"/><circle cx="170" cy="240" r="5" class="d-box"/>
+        <rect x="68" y="122" width="64" height="28" class="d-box" rx="3"/><text x="100" y="140" text-anchor="middle" class="d-tag">AIT-101</text>
+        <rect x="138" y="122" width="64" height="28" class="d-box" rx="3"/><text x="170" y="140" text-anchor="middle" class="d-tag">AIT-102</text>
+        <text x="100" y="112" text-anchor="middle" class="d-sub">pH</text>
+        <text x="170" y="112" text-anchor="middle" class="d-sub">turbidity</text>
+        <!-- signals to ESP32 -->
+        <path d="M100 122 V70 H380" class="d-sig" marker-end="url(#as)"/>
+        <path d="M170 122 V98 H380" class="d-sig" marker-end="url(#as)"/>
+        <text x="240" y="64" class="d-sub">D35 · via divider</text>
+        <text x="240" y="92" class="d-sub">D34 · via divider</text>
+        <!-- ESP32 -->
+        <rect x="380" y="40" width="200" height="90" rx="6" class="d-core"/>
+        <text x="480" y="72" text-anchor="middle" class="d-lbl">ESP32 controller</text>
+        <text x="480" y="90" text-anchor="middle" class="d-sub">dosing model · aerator control</text>
+        <text x="480" y="106" text-anchor="middle" class="d-sub">fault check · safety limits</text>
+        <!-- to relay / mosfet -->
+        <path d="M425 130 V190" class="d-sig" marker-end="url(#as)"/>
+        <path d="M545 130 V190" class="d-sig" marker-end="url(#as)"/>
+        <text x="431" y="165" class="d-sub">D2 / D4</text>
+        <text x="551" y="165" class="d-sub">D13 PWM</text>
+        <rect x="370" y="190" width="110" height="44" rx="4" class="d-box"/><text x="425" y="210" text-anchor="middle" class="d-lbl">Relays K1/K2</text><text x="425" y="226" text-anchor="middle" class="d-sub">12 V switching</text>
+        <rect x="495" y="190" width="110" height="44" rx="4" class="d-box"/><text x="550" y="210" text-anchor="middle" class="d-lbl">MOSFET Q1</text><text x="550" y="226" text-anchor="middle" class="d-sub">speed control</text>
+        <!-- pumps -->
+        <path d="M400 234 V270" class="d-pwr"/><path d="M450 234 V270" class="d-pwr"/><path d="M550 234 V270" class="d-pwr"/>
+        <rect x="360" y="270" width="80" height="40" rx="20" class="d-box"/><text x="400" y="288" text-anchor="middle" class="d-tag">P-201</text><text x="400" y="302" text-anchor="middle" class="d-sub">acid</text>
+        <rect x="445" y="270" width="80" height="40" rx="20" class="d-box"/><text x="485" y="288" text-anchor="middle" class="d-tag">P-202</text><text x="485" y="302" text-anchor="middle" class="d-sub">base</text>
+        <rect x="530" y="270" width="80" height="40" rx="20" class="d-box"/><text x="570" y="288" text-anchor="middle" class="d-tag">B-301</text><text x="570" y="302" text-anchor="middle" class="d-sub">aerator</text>
+        <!-- dosing lines into tank -->
+        <path d="M360 290 H240" class="d-pipe" marker-end="url(#ah)"/>
+        <path d="M485 310 V326 H215 V300" class="d-pipe" marker-end="url(#ah)"/>
+        <path d="M570 310 V342 H190 V300" class="d-pipe" marker-end="url(#ah)"/>
+        <!-- cloud -->
+        <path d="M580 85 H700" class="d-sig" marker-end="url(#as)"/>
+        <text x="598" y="77" class="d-sub">Wi-Fi telemetry</text>
+        <rect x="700" y="40" width="210" height="90" rx="6" class="d-box"/>
+        <text x="805" y="72" text-anchor="middle" class="d-lbl">AquaSync dashboard</text>
+        <text x="805" y="90" text-anchor="middle" class="d-sub">live pH, turbidity, pump state</text>
+        <text x="805" y="106" text-anchor="middle" class="d-sub">history · cost and ESG report</text>
+        <path d="M805 130 V190" class="d-sig" marker-end="url(#as)"/>
+        <path d="M760 190 V130" class="d-sig" marker-end="url(#as)"/>
+        <rect x="700" y="190" width="210" height="70" rx="6" class="d-box"/>
+        <text x="805" y="218" text-anchor="middle" class="d-lbl">Plant operator</text>
+        <text x="805" y="236" text-anchor="middle" class="d-sub">phone alerts · manual override</text>
+        <text x="805" y="250" text-anchor="middle" class="d-sub">emergency stop</text>
+      </svg></div>
+        <div class="legend"><span><i></i>Liquid or power</span><span><i class="s"></i>Signal or data</span><span class="mono">AIT = sensor · P = pump · B = aerator</span></div>
+      </div>
+    </div>
+    </details>
+
+<details class="more dmore"><summary>How it compares</summary>
+    <div class="dgrid">
+      <aside><h3>Research gap</h3><p>Big systems are too expensive. Cheap projects only watch.</p></aside>
+      <div class="scroll">
+        <table class="tbl">
+          <thead><tr><th>Can it…</th><th>Industrial SCADA</th><th>Low-cost IoT project</th><th>AquaSync AI</th></tr></thead>
+          <tbody>
+            <tr><td>Correct pH by itself</td><td>Yes</td><td>No, only monitors</td><td>Yes, pulse dosing</td></tr>
+            <tr><td>Match aerator speed to the load</td><td>Yes, with drives</td><td>No, fixed speed</td><td>Yes, from turbidity</td></tr>
+            <tr><td>Learn how the tank responds</td><td>Rarely</td><td>No</td><td>Yes, every pulse</td></tr>
+            <tr><td>Spot an empty bottle or blocked tube</td><td>With extra sensors</td><td>No</td><td>Yes, from pH response</td></tr>
+            <tr><td>Fit an existing small tank</td><td>Needs an upgrade</td><td>Yes</td><td>Yes</td></tr>
+            <tr><td>Cost to the factory</td><td>High: PLC, drives, integrator</td><td>Low, but no control</td><td>Low controller, pays back in ~17 months</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    </details>
+
+<details class="more dmore"><summary>Regulation limits and chemistry</summary>
+    <div class="dgrid">
+      <aside><h3>Chemistry and limits</h3><p>Environmental Quality (Industrial Effluent) Regulations 2009. Standard A applies upstream of a public water intake, Standard B downstream.</p></aside>
+      <div class="cols2">
+        <div class="scroll">
+          <table class="tbl">
+            <thead><tr><th>Parameter</th><th>Std A</th><th>Std B</th><th>AquaSync</th></tr></thead>
+            <tbody>
+              <tr><td>pH</td><td class="mono">6.0–9.0</td><td class="mono">5.5–9.0</td><td>6.5–8.5</td></tr>
+              <tr><td>Suspended solids</td><td class="mono">50 mg/L</td><td class="mono">100 mg/L</td><td>Turbidity guide</td></tr>
+              <tr><td>Temperature</td><td class="mono">40 °C</td><td class="mono">40 °C</td><td>To be logged</td></tr>
+              <tr><td>BOD₅</td><td class="mono">20 mg/L</td><td class="mono">50 mg/L</td><td>Lab test</td></tr>
+              <tr><td>COD, textiles</td><td class="mono">80 mg/L</td><td class="mono">250 mg/L</td><td>Lab test</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Why 6.5–8.5</h3>
+          <p class="muted" style="margin-top:8px">It sits inside the strictest limit with 0.5 pH of margin each side. A low-cost probe can drift about 0.2 pH between calibrations, so the margin stops a reading error becoming a breach.</p>
+          <h3 style="margin-top:22px">Chemicals</h3>
+          <p class="muted" style="margin-top:8px">In a factory: caustic soda and sulphuric acid. On the bench: vinegar as acidic wastewater and baking soda as the base, safe to handle in a lab.</p>
+        </div>
+      </div>
+    </div>
+    </details>
+
+<details class="more dmore"><summary>Hardware and wiring</summary>
+    <div class="dgrid">
+      <aside><h3>Hardware and wiring</h3><p>Off-the-shelf parts. Planned prototype budget: RM 600.</p></aside>
+      <div class="cols2">
+        <div class="scroll">
+          <table class="tbl">
+            <thead><tr><th>Part</th><th>Job</th></tr></thead>
+            <tbody>
+              <tr><td>ESP32 NodeMCU-32S</td><td>Controller, Wi-Fi, AI</td></tr>
+              <tr><td>pH probe + board</td><td>AIT-101, acidity</td></tr>
+              <tr><td>Turbidity sensor</td><td>AIT-102, cloudiness</td></tr>
+              <tr><td>2 peristaltic pumps</td><td>P-201 acid, P-202 base</td></tr>
+              <tr><td>12 V water pump</td><td>B-301 aerator</td></tr>
+              <tr><td>Relay module</td><td>Switches dosing pumps</td></tr>
+              <tr><td>IRF520 MOSFET</td><td>Aerator speed</td></tr>
+              <tr><td>Mean Well RD-65A</td><td>5 V and 12 V power</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="scroll">
+          <table class="tbl">
+            <thead><tr><th>Pin</th><th>Connects to</th></tr></thead>
+            <tbody>
+              <tr><td class="t">D35</td><td>pH signal via 10k/20k divider</td></tr>
+              <tr><td class="t">D34</td><td>Turbidity via 10k/20k divider</td></tr>
+              <tr><td class="t">D2</td><td>Relay IN1, acid pump</td></tr>
+              <tr><td class="t">D4</td><td>Relay IN2, base pump</td></tr>
+              <tr><td class="t">D13</td><td>MOSFET SIG, aerator</td></tr>
+              <tr><td class="t">VIN</td><td>5 V from the RD-65A</td></tr>
+            </tbody>
+          </table>
+          <p class="note">The dividers keep 5 V sensor signals at about 3.3 V. Both sensors use ADC1 pins, which keep working while Wi-Fi is on.</p>
+        </div>
+      </div>
+    </div>
+    </details>
+  </div>
+</section>
+</main>
+
+<footer class="contact" id="contact">
+  <div class="wrap">
+    <div class="grid">
+      <div>
+        <span class="label">About</span>
+        <h2 style="margin-top:16px">Group 4, across <span class="gtext">three disciplines.</span></h2>
+        <p class="lead">Muhammad Akmal Fahmi Bin Mohd Fairus designed the electronics, the water chemistry and the business case for AquaSync AI. Muhammad Ikhwan Bin Azhar joined for bench testing, trials and the symposium demo. Get in touch about the prototype, the data, or a pilot at a factory.</p>
+      </div>
+      <div>
+        <div class="cfield"><div><small>Team</small><span>Muhammad Akmal Fahmi Bin Mohd Fairus<br>Muhammad Ikhwan Bin Azhar</span></div></div>
+        <div class="cfield"><div><small>Email (Akmal)</small><span id="em">akmalfahmi370@gmail.com</span></div><button class="copy" type="button" data-copy="em">Copy</button></div>
+        <div class="cfield"><div><small>Email (Ikhwan)</small><span id="em2">mikhwan.a@student.iium.edu.my</span></div><button class="copy" type="button" data-copy="em2">Copy</button></div>
+        <div class="cfield"><div><small>Phone (Akmal)</small><span id="ph">011-5635 8984</span></div><button class="copy" type="button" data-copy="ph">Copy</button></div>
+        <div class="cfield"><div><small>Institution</small><span>International Islamic University Malaysia, Gombak</span></div></div>
+      </div>
+    </div>
+    <div class="flogo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 623 124" role="img" aria-label="AquaSync AI, smart wastewater control"><defs>
+<linearGradient id="gft" x1="0.15" y1="0" x2="0.85" y2="1"><stop offset="0" stop-color="#13A0C6"/><stop offset=".45" stop-color="#0B6FA4"/><stop offset="1" stop-color="#1DBE9C"/></linearGradient>
+<linearGradient id="dft" x1="0.2" y1="0" x2="0.8" y2="1"><stop offset="0" stop-color="#5FC3EA"/><stop offset=".55" stop-color="#13A0C6"/><stop offset="1" stop-color="#46E0B5"/></linearGradient>
+<linearGradient id="tft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0B6FA4"/><stop offset=".5" stop-color="#13A0C6"/><stop offset="1" stop-color="#1DBE9C"/></linearGradient>
+<linearGradient id="tbft" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#5FC3EA"/><stop offset="1" stop-color="#46E0B5"/></linearGradient>
+<linearGradient id="bgft" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#073A52"/><stop offset="1" stop-color="#03121C"/></linearGradient>
+</defs><g transform="translate(0 0) scale(1.0)">
+<path d="M50 2 C63 21 92 50 92 80 A42 42 0 0 1 8 80 C8 50 37 21 50 2 Z" fill="url(#dft)"/>
+<path d="M27 60 C29 49 35 39 41 31" fill="none" stroke="#fff" stroke-opacity=".38" stroke-width="5" stroke-linecap="round"/>
+<path d="M19 96 C28 87 37 87 46 96 C55 105 64 105 73 96" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="4.5" stroke-linecap="round"/>
+<path d="M19 80 C28 67 37 67 46 80 C55 93.5 63.5 94 70.9 81.3" fill="none" stroke="#fff" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="75.2" cy="73.6" r="6.2" fill="none" stroke="#fff" stroke-width="5"/>
+</g><path d="M128.369140625 88.0H141.986328125L146.416015625 74.669921875H169.26171875L173.52734375 88.0H187.513671875L166.0625 26.88671875H149.8203125ZM149.8203125 64.580078125 151.912109375 58.263671875C153.880859375 52.029296875 155.767578125 45.794921875 157.982421875 38.20703125C160.15625 45.794921875 162.04296875 52.029296875 163.9296875 58.263671875L165.98046875 64.580078125ZM232.1403125 105.14453125V44.6875H220.24578125V50.552734375H220.122734375C217.45671875 46.041015625 212.903984375 43.78515625 207.28484375 43.78515625C196.210625 43.78515625 188.622734375 53.013671875 188.622734375 66.302734375C188.622734375 79.87890625 196.0465625 88.90234375 207.366875 88.90234375C213.068046875 88.90234375 217.45671875 86.400390625 219.958671875 81.51953125H220.08171875V105.14453125ZM210.4840625 79.05859375C204.618828125 79.05859375 200.804375 74.423828125 200.804375 66.302734375C200.804375 58.181640625 204.618828125 53.546875 210.4840625 53.546875C216.595390625 53.546875 220.6559375 58.591796875 220.6559375 66.302734375C220.6559375 74.0546875 216.595390625 79.05859375 210.4840625 79.05859375ZM254.249375 88.90234375C260.48375 88.90234375 264.872421875 86.11328125 267.78453125 81.19140625V88.0H279.638046875V44.6875H267.579453125V68.763671875C267.579453125 75.490234375 264.093125 78.484375 259.08921875 78.484375C254.044296875 78.484375 251.1321875 75.408203125 251.1321875 69.583984375V44.6875H239.032578125V71.798828125C239.032578125 82.75 245.020859375 88.90234375 254.249375 88.90234375ZM299.77835937500004 88.73828125C306.42289062500004 88.73828125 310.15531250000004 86.11328125 312.45218750000004 81.888671875H312.61625000000004V88.0H324.42875000000004V58.6328125C324.42875000000004 49.36328125 317.62015625000004 43.78515625 305.76664062500004 43.78515625C293.87210937500004 43.78515625 286.81742187500004 49.4453125 286.28421875000004 58.38671875H297.64554687500004C297.93265625000004 55.064453125 300.88578125000004 52.767578125 305.39750000000004 52.767578125C309.82718750000004 52.767578125 312.49320312500004 54.982421875 312.49320312500004 58.181640625V58.46875C312.49320312500004 61.2578125 309.70414062500004 61.626953125 301.78812500000004 62.40625C292.76468750000004 63.2265625 284.88968750000004 66.015625 284.88968750000004 75.77734375C284.88968750000004 84.431640625 291.12406250000004 88.73828125 299.77835937500004 88.73828125ZM303.14164062500004 80.330078125C299.08109375000004 80.330078125 296.45609375000004 78.525390625 296.45609375000004 75.44921875C296.45609375000004 72.00390625 299.73734375000004 70.404296875 303.87992187500004 69.7890625C307.77640625000004 69.173828125 311.18070312500004 68.599609375 312.57523437500004 67.8203125V72.16796875C312.57523437500004 76.84375 308.96585937500004 80.330078125 303.14164062500004 80.330078125ZM354.699921875 88.984375C369.75265625 88.984375 378.94015625 81.724609375 378.94015625 69.953125C378.94015625 60.765625 373.156953125 55.392578125 360.113984375 52.64453125L354.24875 51.373046875C346.742890625 49.732421875 343.707734375 47.640625 343.707734375 43.8671875C343.707734375 39.396484375 348.09640625 36.279296875 354.33078125 36.279296875C360.89328125 36.279296875 365.199921875 39.84765625 365.65109375 45.630859375H377.46359375C377.094453125 33.326171875 368.358125 25.90234375 354.289765625 25.90234375C340.38546875 25.90234375 331.074921875 33.3671875 331.074921875 44.482421875C331.074921875 53.21875 336.94015625 58.837890625 349.039765625 61.462890625L355.47921875 62.857421875C363.231171875 64.5390625 366.430390625 66.8359375 366.430390625 70.7734375C366.430390625 75.53125 361.795625 78.607421875 354.781953125 78.607421875C346.94796875 78.607421875 342.231171875 74.669921875 342.067109375 67.943359375H329.88546875C329.88546875 81.232421875 339.031953125 88.984375 354.699921875 88.984375ZM385.46328125 105.14453125H393.461328125C400.187890625 105.14453125 404.371484375 101.904296875 407.11953125 94.685546875L426.191796875 44.6875H413.641015625L406.340234375 66.09765625C405.31484375 69.173828125 404.371484375 72.33203125 403.428125 75.44921875C402.52578125 72.33203125 401.54140625 69.21484375 400.55703125 66.09765625L393.297265625 44.6875H380.6234375L397.27578125 87.8359375L396.086328125 90.994140625C394.937890625 94.31640625 393.83046875 95.587890625 390.959375 95.587890625H385.46328125ZM441.328203125 63.923828125C441.328203125 57.197265625 444.81453125 54.203125 449.8184375 54.203125C454.863359375 54.203125 457.77546875 57.279296875 457.77546875 63.103515625V88.0H469.8340625V60.888671875C469.8340625 49.9375 463.886796875 43.78515625 454.65828125 43.78515625C448.42390625 43.78515625 444.035234375 46.57421875 441.123125 51.49609375V44.6875H429.22859375V88.0H441.328203125ZM496.577890625 88.984375C508.10328125 88.984375 516.3884375 81.724609375 516.921640625 71.716796875H505.15015625C504.370859375 76.26953125 501.6228125 79.22265625 496.741953125 79.22265625C490.671640625 79.22265625 487.02125 74.259765625 487.02125 66.384765625C487.02125 58.46875 490.630625 53.46484375 496.741953125 53.46484375C501.581796875 53.46484375 504.616953125 56.458984375 505.2321875 60.888671875H516.921640625C516.14234375 50.798828125 507.980234375 43.703125 496.577890625 43.703125C483.5759375 43.703125 474.839609375 52.97265625 474.839609375 66.384765625C474.839609375 79.796875 483.534921875 88.984375 496.577890625 88.984375Z" fill="#FFFFFF"/><path d="M532.7405468750001 88.0H548.7776562500001L552.5100781250001 76.228515625H574.2073437500001L577.8167187500001 88.0H594.3050000000001L573.1819531250001 26.88671875H553.7405468750001ZM556.2014843750001 64.703125 557.3089062500001 61.134765625C559.4417187500001 54.326171875 561.4104687500001 47.640625 563.5022656250001 40.134765625C565.5530468750001 47.640625 567.5217968750001 54.326171875 569.5315625000001 61.134765625L570.6389843750001 64.703125ZM611.5332031250001 26.88671875H596.7675781250001V88.0H611.5332031250001Z" fill="url(#tbft)"/><path d="M136.636474609375 122.240234375C140.169921875 122.240234375 142.382080078125 120.478515625 142.382080078125 117.69580078125C142.382080078125 115.503662109375 140.99072265625 114.21240234375 137.897705078125 113.521728515625L136.38623046875 113.17138671875C134.4443359375 112.720947265625 133.673583984375 112.160400390625 133.673583984375 111.159423828125C133.673583984375 109.938232421875 134.8447265625 109.08740234375 136.496337890625 109.08740234375C138.238037109375 109.08740234375 139.379150390625 110.038330078125 139.4892578125 111.60986328125H142.001708984375C141.91162109375 108.64697265625 139.839599609375 106.84521484375 136.50634765625 106.84521484375C133.213134765625 106.84521484375 131.02099609375 108.626953125 131.02099609375 111.28955078125C131.02099609375 113.381591796875 132.392333984375 114.69287109375 135.375244140625 115.37353515625L136.976806640625 115.73388671875C138.96875 116.1943359375 139.74951171875 116.804931640625 139.74951171875 117.85595703125C139.74951171875 119.167236328125 138.518310546875 120.008056640625 136.656494140625 120.008056640625C134.58447265625 120.008056640625 133.34326171875 118.93701171875 133.3232421875 117.13525390625H130.730712890625C130.730712890625 120.328369140625 132.94287109375 122.240234375 136.636474609375 122.240234375ZM151.48074473505434 122.0H154.08328379755434V114.392578125C154.08328379755434 113.3916015625 154.03323496942934 111.840087890625 154.00320567255434 110.36865234375C154.52371348505434 111.980224609375 155.02420176630434 113.521728515625 155.33450450067934 114.392578125L158.19729746942934 122.0H160.35940684442934L163.20218028192934 114.392578125C163.52249278192934 113.481689453125 164.03299082880434 111.840087890625 164.56350840692934 110.158447265625C164.52346934442934 111.68994140625 164.47342051630434 113.341552734375 164.47342051630434 114.392578125V122.0H167.07595957880434V107.08544921875H163.25222911005434L160.39944590692934 114.923095703125C160.12918223505434 115.75390625 159.64871348505434 117.245361328125 159.29837168817934 118.406494140625C158.94802989130434 117.245361328125 158.46756114130434 115.75390625 158.18728770380434 114.923095703125L155.28445567255434 107.08544921875H151.48074473505434ZM175.5740382982337 122.0H178.4168117357337L179.6380031419837 118.4365234375H185.4236476732337L186.6148097826087 122.0H189.5276515794837L184.2224757982337 107.08544921875H180.8992336107337ZM180.3787257982337 116.264404296875 181.0994289232337 114.162353515625C181.5498683763587 112.791015625 182.0003078294837 111.359619140625 182.5608547044837 109.477783203125C183.1214015794837 111.359619140625 183.5618312669837 112.791015625 184.0022609544837 114.162353515625L184.7029445482337 116.264404296875ZM198.02573029891306 122.0H200.66830842391306V116.57470703125H203.67123811141306C203.70126740828806 116.57470703125 203.72128693953806 116.57470703125 203.74130647078806 116.57470703125L206.54404084578806 122.0H209.45688264266306L206.34384553328806 116.09423828125C208.11557404891306 115.37353515625 209.17660920516306 113.882080078125 209.17660920516306 111.85009765625C209.17660920516306 108.92724609375 207.12460725203806 107.08544921875 203.84140412703806 107.08544921875H198.02573029891306ZM200.66830842391306 114.392578125V109.32763671875H203.69125764266306C205.47299592391306 109.32763671875 206.57407014266306 110.298583984375 206.57407014266306 111.85009765625C206.57407014266306 113.41162109375 205.47299592391306 114.392578125 203.71127717391306 114.392578125ZM217.5745902683424 109.377685546875H222.2191215183424V122.0H224.8717094089674V109.377685546875H229.4962211277174V107.08544921875H217.5745902683424ZM253.00873598845112 122.0H256.0116656759511L258.2838824728261 113.37158203125C258.5040973165761 112.55078125 258.6942828634511 111.659912109375 258.9044879415761 110.6689453125C259.1146930197011 111.659912109375 259.3048785665761 112.55078125 259.5250934103261 113.37158203125L261.8073199728261 122.0H264.8002398947011L268.8341754415761 107.08544921875H266.0314410665761L264.0595172384511 115.123291015625C263.7592242697011 116.41455078125 263.4789508322011 117.705810546875 263.2186969259511 118.987060546875C262.9484332540761 117.705810546875 262.6581500509511 116.41455078125 262.3378375509511 115.123291015625L260.3058551290761 107.08544921875H257.5131305197011L255.46112856657612 115.123291015625C255.14081606657612 116.424560546875 254.85053286345112 117.725830078125 254.58026919157612 119.037109375C254.33002505095112 117.725830078125 254.04975161345112 116.424560546875 253.74945864470112 115.123291015625L251.77753481657612 107.08544921875H248.98481020720112ZM276.2211701766305 122.0H279.0639436141305L280.2851350203805 118.4365234375H286.0707795516305L287.2619416610055 122.0H290.1747834578805L284.8696076766305 107.08544921875H281.5463654891305ZM281.0258576766305 116.264404296875 281.7465608016305 114.162353515625C282.1970002547555 112.791015625 282.6474397078805 111.359619140625 283.2079865828805 109.477783203125C283.7685334578805 111.359619140625 284.2089631453805 112.791015625 284.6493928328805 114.162353515625L285.3500764266305 116.264404296875ZM304.0681258491848 122.240234375C307.6015731148098 122.240234375 309.8137313179348 120.478515625 309.8137313179348 117.69580078125C309.8137313179348 115.503662109375 308.4223738960598 114.21240234375 305.3293563179348 113.521728515625L303.8178817085598 113.17138671875C301.8759871773098 112.720947265625 301.1052352241848 112.160400390625 301.1052352241848 111.159423828125C301.1052352241848 109.938232421875 302.2763778023098 109.08740234375 303.9279891304348 109.08740234375C305.6696883491848 109.08740234375 306.8108016304348 110.038330078125 306.9209090523098 111.60986328125H309.4333602241848C309.3432723335598 108.64697265625 307.2712508491848 106.84521484375 303.9379988960598 106.84521484375C300.6447860054348 106.84521484375 298.4526473335598 108.626953125 298.4526473335598 111.28955078125C298.4526473335598 113.381591796875 299.8239852241848 114.69287109375 302.8068953804348 115.37353515625L304.4084578804348 115.73388671875C306.4004012398098 116.1943359375 307.1811629585598 116.804931640625 307.1811629585598 117.85595703125C307.1811629585598 119.167236328125 305.9499617866848 120.008056640625 304.0881453804348 120.008056640625C302.0161238960598 120.008056640625 300.7749129585598 118.93701171875 300.7548934273098 117.13525390625H298.1623641304348C298.1623641304348 120.328369140625 300.3745223335598 122.240234375 304.0681258491848 122.240234375ZM318.1316342561141 109.377685546875H322.7761655061141V122.0H325.4287533967391V109.377685546875H330.0532651154891V107.08544921875H318.1316342561141ZM338.8916758661685 122.0H349.2517832880435V119.707763671875H341.5342539911685V115.5537109375H348.6712168817935V113.301513671875H341.5342539911685V109.377685546875H349.2517832880435V107.08544921875H338.8916758661685ZM361.20323114809787 122.0H364.20616083559787L366.47837763247287 113.37158203125C366.69859247622287 112.55078125 366.88877802309787 111.659912109375 367.09898310122287 110.6689453125C367.30918817934787 111.659912109375 367.49937372622287 112.55078125 367.71958856997287 113.37158203125L370.00181513247287 122.0H372.99473505434787L377.02867060122287 107.08544921875H374.22593622622287L372.25401239809787 115.123291015625C371.95371942934787 116.41455078125 371.67344599184787 117.705810546875 371.41319208559787 118.987060546875C371.14292841372287 117.705810546875 370.85264521059787 116.41455078125 370.53233271059787 115.123291015625L368.50035028872287 107.08544921875H365.70762567934787L363.65562372622287 115.123291015625C363.33531122622287 116.424560546875 363.04502802309787 117.725830078125 362.77476435122287 119.037109375C362.52452021059787 117.725830078125 362.24424677309787 116.424560546875 361.94395380434787 115.123291015625L359.97202997622287 107.08544921875H357.17930536684787ZM384.4156653362772 122.0H387.2584387737772L388.4796301800272 118.4365234375H394.2652747112772L395.4564368206522 122.0H398.3692786175272L393.0641028362772 107.08544921875H389.7408606487772ZM389.2203528362772 116.264404296875 389.9410559612772 114.162353515625C390.3914954144022 112.791015625 390.8419348675272 111.359619140625 391.4024817425272 109.477783203125C391.9630286175272 111.359619140625 392.4034583050272 112.791015625 392.8438879925272 114.162353515625L393.5445715862772 116.264404296875ZM406.08659561820656 109.377685546875H410.73112686820656V122.0H413.38371475883156V109.377685546875H418.00822647758156V107.08544921875H406.08659561820656ZM426.84663722826093 122.0H437.20674465013593V119.707763671875H429.48921535326093V115.5537109375H436.62617824388593V113.301513671875H429.48921535326093V109.377685546875H437.20674465013593V107.08544921875H426.84663722826093ZM446.2453507133153 122.0H448.8879288383153V116.57470703125H451.8908585258153C451.9208878226903 116.57470703125 451.9409073539403 116.57470703125 451.9609268851903 116.57470703125L454.7636612601903 122.0H457.6765030570653L454.5634659476903 116.09423828125C456.3351944633153 115.37353515625 457.3962296195653 113.882080078125 457.3962296195653 111.85009765625C457.3962296195653 108.92724609375 455.3442276664403 107.08544921875 452.0610245414403 107.08544921875H446.2453507133153ZM448.8879288383153 114.392578125V109.32763671875H451.9108780570653C453.6926163383153 109.32763671875 454.7936905570653 110.298583984375 454.7936905570653 111.85009765625C454.7936905570653 113.41162109375 453.6926163383153 114.392578125 451.9308975883153 114.392578125ZM484.84258237092405 122.240234375C488.20586362092405 122.240234375 490.76836362092405 120.158203125 491.26885190217405 116.905029296875H488.58623471467405C488.16582455842405 118.796875 486.76445737092405 119.867919921875 484.86260190217405 119.867919921875C482.11992612092405 119.867919921875 480.47832455842405 117.755859375 480.47832455842405 114.552734375C480.47832455842405 111.32958984375 482.12993588654905 109.217529296875 484.86260190217405 109.217529296875C486.77446713654905 109.217529296875 488.17583432404905 110.298583984375 488.57622494904905 112.200439453125H491.26885190217405C490.76836362092405 108.937255859375 488.20586362092405 106.84521484375 484.84258237092405 106.84521484375C480.72856869904905 106.84521484375 477.81572690217405 109.8681640625 477.81572690217405 114.552734375C477.81572690217405 119.207275390625 480.72856869904905 122.240234375 484.84258237092405 122.240234375ZM506.7437372622284 122.240234375C510.7376337466034 122.240234375 513.6905146059785 119.207275390625 513.6905146059785 114.552734375C513.6905146059785 109.878173828125 510.7376337466034 106.84521484375 506.7437372622284 106.84521484375C502.7498407778534 106.84521484375 499.7969599184784 109.878173828125 499.7969599184784 114.552734375C499.7969599184784 119.197265625 502.7498407778534 122.240234375 506.7437372622284 122.240234375ZM506.7437372622284 119.867919921875C504.3013544497284 119.867919921875 502.4595575747284 117.9560546875 502.4595575747284 114.552734375C502.4595575747284 111.139404296875 504.3013544497284 109.217529296875 506.7437372622284 109.217529296875C509.1761103091034 109.217529296875 511.0179071841034 111.139404296875 511.0179071841034 114.552734375C511.0179071841034 117.9560546875 509.1761103091034 119.867919921875 506.7437372622284 119.867919921875ZM522.7791694972827 122.0H525.4217476222827V114.502685546875C525.4217476222827 113.85205078125 525.4117378566577 112.57080078125 525.3516792629077 110.9091796875C526.2625679347827 112.520751953125 527.0533394191577 113.842041015625 527.4737495754077 114.5126953125L532.1983589504077 122.0H535.0611519191577V107.08544921875H532.4085640285327V115.21337890625C532.4085640285327 115.803955078125 532.4285835597827 117.045166015625 532.4686226222827 118.166259765625C531.8780464504077 117.105224609375 531.2174019191577 115.964111328125 530.8670601222827 115.403564453125L525.6319527004077 107.08544921875H522.7791694972827ZM543.8895529042122 109.377685546875H548.5340841542122V122.0H551.1866720448372V109.377685546875H555.8111837635872V107.08544921875H543.8895529042122ZM564.6495945142665 122.0H567.2921726392665V116.57470703125H570.2951023267665C570.3251316236415 116.57470703125 570.3451511548915 116.57470703125 570.3651706861415 116.57470703125L573.1679050611415 122.0H576.0807468580165L572.9677097486415 116.09423828125C574.7394382642665 115.37353515625 575.8004734205165 113.882080078125 575.8004734205165 111.85009765625C575.8004734205165 108.92724609375 573.7484714673915 107.08544921875 570.4652683423915 107.08544921875H564.6495945142665ZM567.2921726392665 114.392578125V109.32763671875H570.3151218580165C572.0968601392665 109.32763671875 573.1979343580165 110.298583984375 573.1979343580165 111.85009765625C573.1979343580165 113.41162109375 572.0968601392665 114.392578125 570.3351413892665 114.392578125ZM591.405485733696 122.240234375C595.399382218071 122.240234375 598.352263077446 119.207275390625 598.352263077446 114.552734375C598.352263077446 109.878173828125 595.399382218071 106.84521484375 591.405485733696 106.84521484375C587.411589249321 106.84521484375 584.458708389946 109.878173828125 584.458708389946 114.552734375C584.458708389946 119.197265625 587.411589249321 122.240234375 591.405485733696 122.240234375ZM591.405485733696 119.867919921875C588.963102921196 119.867919921875 587.121306046196 117.9560546875 587.121306046196 114.552734375C587.121306046196 111.139404296875 588.963102921196 109.217529296875 591.405485733696 109.217529296875C593.837858780571 109.217529296875 595.679655655571 111.139404296875 595.679655655571 114.552734375C595.679655655571 117.9560546875 593.837858780571 119.867919921875 591.405485733696 119.867919921875ZM607.4409179687502 122.0H617.0002441406252V119.707763671875H610.0834960937502V107.08544921875H607.4409179687502Z" fill="#9CC4D4"/></svg></div>
+    <div class="foot"><span>AIMS 2026 · AI for Responsible Entrepreneurship</span><span>© 2026 AquaSync AI · Group 4</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const $ = id => document.getElementById(id);
+  const still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- hero: living tank ---------- */
+  const hc=$('heroCanvas'), hx=hc.getContext('2d'), hero=hc.parentElement;
+  let HW=0, HH=0, bubbles=[], heroOn=true, aer=42, phv=7.2, dosing=0, hist=[];
+  function hsize(){ const d=window.devicePixelRatio||1; HW=hero.clientWidth; HH=hero.clientHeight; hc.width=HW*d; hc.height=HH*d; hx.setTransform(d,0,0,d,0,0); }
+  function waves(t){
+    hx.clearRect(0,0,HW,HH);
+    const base=HH*0.85;
+    const layers=[{a:9,f:.006,s:.6,c:'rgba(18,135,201,.10)',o:0},{a:7,f:.009,s:-.9,c:'rgba(18,135,201,.12)',o:16},{a:5,f:.013,s:1.3,c:'rgba(64,170,225,.16)',o:34}];
+    const cols=[['rgba(70,224,181,.10)','rgba(95,195,234,.14)'],['rgba(95,195,234,.12)','rgba(19,160,198,.22)'],['rgba(95,195,234,.20)','rgba(70,224,181,.24)']];
+    layers.forEach((L,i)=>{
+      hx.beginPath(); hx.moveTo(0,HH);
+      for(let x=0;x<=HW;x+=8){ hx.lineTo(x, base+L.o+Math.sin(x*L.f+t*L.s)*L.a+Math.sin(x*L.f*.5-t*L.s*.7)*L.a*.6); }
+      hx.lineTo(HW,HH); hx.closePath();
+      const gr=hx.createLinearGradient(0,0,HW,0); gr.addColorStop(0,cols[i][0]); gr.addColorStop(1,cols[i][1]);
+      hx.fillStyle=gr; hx.fill();
+    });
+    hx.fillStyle='rgba(234,243,248,.7)'; hx.strokeStyle='rgba(95,195,234,.55)'; hx.lineWidth=1;
+    bubbles.forEach(b=>{ hx.beginPath(); hx.arc(b.x+Math.sin(b.y*.05)*3,b.y,b.r+.6,0,7); hx.globalAlpha=b.al+.2; hx.fill(); hx.stroke(); });
+    hx.globalAlpha=1;
+  }
+  function step(){
+    // bubbles rise from the aerator, more when it runs faster
+    if(Math.random()<aer/220){ bubbles.push({x:HW*(.55+Math.random()*.4),y:HH+6,r:1+Math.random()*2.6,v:.5+Math.random()*1.1,al:.25+Math.random()*.5}); }
+    bubbles.forEach(b=>{ b.y-=b.v; }); bubbles=bubbles.filter(b=>b.y>HH*0.8);
+  }
+  let last=0;
+  function loop(ts){
+    if(heroOn){ step(); waves(ts/1000); }
+    requestAnimationFrame(loop);
+  }
+  function readout(){
+    // acidic wastewater keeps arriving; the controller pulses base when pH drops out of band
+    if(dosing>0){ phv+=0.07+Math.random()*0.02; dosing--; if(dosing===0){ $('hEvt').textContent='Mixing, then check'; } }
+    else { phv+= -0.012 + (Math.random()-.5)*0.02; }
+    aer=Math.max(30,Math.min(70,aer+(Math.random()-.5)*3));
+    let state='In the safe range', cls='';
+    if(phv<6.6 && dosing===0){ const len=(1+Math.random()*.9).toFixed(1); dosing=Math.round(len*3); $('hEvt').textContent='Base pulse '+len+' s'; }
+    if(dosing>0){ state='Dosing base'; cls='dose'; }
+    else if(phv<6.8){ state='Drifting acidic'; cls='warn'; }
+    phv=Math.min(7.5,phv);
+    $('hPh').textContent=phv.toFixed(2);
+    const st=$('hState'); st.textContent=state; st.className='live-state'+(cls?' '+cls:'');
+    $('hAer').textContent=Math.round(aer)+'%';
+    hist.push(phv); if(hist.length>60) hist.shift();
+    const y=p=>46-(p-6)/2*46; let d='';
+    hist.forEach((p,i)=>{ d+=(i?'L':'M')+(i/59*200).toFixed(1)+' '+Math.max(1,Math.min(45,y(p))).toFixed(1); });
+    $('hSpark').setAttribute('d',d);
+  }
+  hsize(); window.addEventListener('resize',hsize);
+  for(let i=0;i<60;i++) readout();
+  if(still){ waves(0); }
+  else {
+    requestAnimationFrame(loop);
+    setInterval(()=>{ if(heroOn) readout(); },500);
+    if('IntersectionObserver' in window){ new IntersectionObserver(e=>{ heroOn=e[0].isIntersecting; }).observe(hero); }
+  }
+
+  /* ---------- titration curve ---------- */
+  (function(){
+    const svg=$('curve'), W=480,H=300,L=44,R=14,T=14,B=40;
+    const x=v=>L+v/10*(W-L-R), y=p=>T+(14-p)/14*(H-T-B);
+    const ph=d=>7+4.6*Math.tanh((d-5)*0.95)+0.25*(d-5)/5;
+    let path=''; for(let i=0;i<=200;i++){const d=i/20; path+=(i?'L':'M')+x(d).toFixed(1)+' '+y(ph(d)).toFixed(1);}
+    let g=`<rect x="${L}" y="${y(8.5)}" width="${W-L-R}" height="${y(6.5)-y(8.5)}" fill="var(--ok)" opacity=".14"/>`;
+    [0,2,4,6,8,10,12,14].forEach(p=>{g+=`<line x1="${L}" x2="${W-R}" y1="${y(p)}" y2="${y(p)}" stroke="var(--line)"/><text x="${L-8}" y="${y(p)+4}" text-anchor="end" style="font:400 11px var(--mono);fill:var(--muted)">${p}</text>`});
+    [0,2,4,6,8,10].forEach(d=>{g+=`<text x="${x(d)}" y="${H-B+18}" text-anchor="middle" style="font:400 11px var(--mono);fill:var(--muted)">${d}</text>`});
+    g+=`<text x="${(L+W-R)/2}" y="${H-4}" text-anchor="middle" style="font:400 11px var(--sans);fill:var(--muted)">base added (mL)</text>`;
+    g+=`<text x="12" y="${(T+H-B)/2}" transform="rotate(-90 12 ${(T+H-B)/2})" text-anchor="middle" style="font:400 11px var(--sans);fill:var(--muted)">pH</text>`;
+    g+=`<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="2.6"/>`;
+    g+=`<text x="${W-R-6}" y="${y(8.5)-6}" text-anchor="end" style="font:500 11px var(--mono);fill:var(--ok)">target 6.5–8.5</text>`;
+    const dm=5.9; g+=`<circle cx="${x(dm)}" cy="${y(ph(dm))}" r="5" fill="var(--acid)"/><text x="${x(dm)+10}" y="${y(ph(dm))+4}" style="font:600 11px var(--sans);fill:var(--acid)">fixed dose overshoots</text>`;
+    const da=5.15; g+=`<circle cx="${x(da)}" cy="${y(ph(da))}" r="5" fill="var(--ok)"/><text x="${x(da)-10}" y="${y(ph(da))+16}" text-anchor="end" style="font:600 11px var(--sans);fill:var(--ok)">small pulses stop here</text>`;
+    svg.innerHTML=g;
+  })();
+
+  /* ---------- simulator (same logic as the ESP32) ---------- */
+  const LOW=6.5, HIGH=8.5, TARGET=7.4; let s;
+  function init(){
+    s={x:0,meas:7,acidMl:0,baseMl:0,pump:null,pumpLeft:0,wait:0,gain:0.30,pulseStartPh:null,pulseLen:0,noResp:0,alarm:false,hist:[],t:0};
+    $('log').innerHTML=''; log('i','Tank reset. pH 7.00, automatic control on.');
+    $('alarm').classList.remove('show'); $('ack').hidden=true;
+  }
+  const truePh=()=>7-3.6*Math.tanh(s.x*0.9);
+  function log(cls,msg){ const d=document.createElement('div'); d.className=cls; d.textContent=`[t+${(s.t/5).toFixed(0).padStart(3,'0')}s] ${msg}`; const L=$('log'); L.appendChild(d); L.scrollTop=L.scrollHeight; }
+  $('addAcid').onclick=()=>{s.x+=1.1; log('a','Acidic wastewater added.');};
+  $('addBase').onclick=()=>{s.x-=1.1; log('b','Alkaline wastewater added.');};
+  $('reset').onclick=init;
+  $('ack').onclick=()=>{s.alarm=false;s.noResp=0;$('alarm').classList.remove('show');$('ack').hidden=true;log('k','Alarm acknowledged. Dosing back on.');};
+  $('auto').onchange=e=>log('i',e.target.checked?'Automatic control on.':'Manual mode. Pumps held off.');
+  $('emptyBase').onchange=e=>log('i',e.target.checked?'The base bottle is now empty.':'Base bottle refilled.');
+  $('turb').oninput=updateAer;
+  function updateAer(){ const n=+$('turb').value, sp=Math.round(30+70*n/100); $('turbOut').textContent=n+' NTU'; $('aerOut').textContent=sp+'%'; const save=Math.round((1-Math.pow(sp/100,3))*100); $('aerSave').textContent=save>0?`≈ ${save}% less power`:'full speed'; return sp; }
+  function tick(){
+    s.t++; const sp=updateAer(); const k=0.06+0.12*sp/100;
+    s.meas+=(truePh()-s.meas)*k+(Math.random()-.5)*0.01;
+    const auto=$('auto').checked;
+    if(s.pump){ const ml=0.4; if(s.pump==='base'){s.baseMl+=ml; if(!$('emptyBase').checked) s.x-=0.035;} else {s.acidMl+=ml; s.x+=0.035;} if(--s.pumpLeft<=0){s.pump=null; s.wait=50;} }
+    else if(s.wait>0){
+      s.wait--;
+      if(s.wait===0 && s.pulseStartPh!==null){
+        const moved=Math.abs(s.meas-s.pulseStartPh);
+        if(moved<0.05){ s.noResp++; log('f',`pH moved only ${moved.toFixed(2)} after the pulse (${s.noResp} of 3).`); if(s.noResp>=3){ s.alarm=true; $('alarm').classList.add('show'); $('ack').hidden=false; log('f','FAULT: dosing stopped, operator alerted.'); } }
+        else { s.noResp=0; const g=moved/s.pulseLen; s.gain=0.7*s.gain+0.3*g; log('k',`pH moved ${moved.toFixed(2)} in ${s.pulseLen.toFixed(1)} s. Learned response ${s.gain.toFixed(2)} pH/s.`); }
+        s.pulseStartPh=null;
+      }
+    } else if(auto && !s.alarm){
+      if(s.meas<LOW || s.meas>HIGH){
+        const err=Math.abs(TARGET-s.meas), len=Math.min(3,Math.max(0.4,err/s.gain*0.6));
+        s.pump=s.meas<LOW?'base':'acid'; s.pumpLeft=Math.round(len*5); s.pulseLen=len; s.pulseStartPh=s.meas;
+        log(s.pump==='base'?'b':'a',`pH ${s.meas.toFixed(2)} is ${s.pump==='base'?'below 6.5':'above 8.5'}. ${s.pump==='base'?'Base':'Acid'} pulse ${len.toFixed(1)} s.`);
+      }
+    }
+    if(!auto && s.pump){ s.pump=null; s.pumpLeft=0; }
+    $('phOut').textContent=s.meas.toFixed(2);
+    const st=$('phState');
+    if(s.meas<LOW){st.textContent='acidic';st.style.color=css('--acid');}
+    else if(s.meas>HIGH){st.textContent='alkaline';st.style.color=css('--base');}
+    else {st.textContent='in band';st.style.color=css('--ok');}
+    setPump('aOut',s.pump==='acid'); setPump('bOut',s.pump==='base');
+    $('aMl').textContent=s.acidMl.toFixed(1)+' mL'; $('bMl').textContent=s.baseMl.toFixed(1)+' mL';
+    s.hist.push(s.meas); if(s.hist.length>300) s.hist.shift(); draw();
+  }
+  function setPump(id,on){const e=$(id); e.textContent=on?'ON':'OFF'; e.className=on?'on':'off';}
+  const cv=$('chart'), cx=cv.getContext('2d');
+  function draw(){
+    const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w) return;
+    if(cv.width!==Math.round(w*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);}
+    cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,w,h);
+    const L=36,R=12,T=12,B=24, y=p=>T+(12-p)/10*(h-T-B), x=i=>L+i/299*(w-L-R);
+    cx.fillStyle=css('--ok'); cx.globalAlpha=.13; cx.fillRect(L,y(HIGH),w-L-R,y(LOW)-y(HIGH)); cx.globalAlpha=1;
+    cx.font='11px '+css('--mono'); cx.fillStyle=css('--muted'); cx.strokeStyle=css('--line'); cx.lineWidth=1;
+    [2,4,6,8,10,12].forEach(p=>{cx.beginPath();cx.moveTo(L,y(p));cx.lineTo(w-R,y(p));cx.stroke();cx.textAlign='right';cx.fillText(p,L-8,y(p)+4);});
+    cx.textAlign='left'; cx.fillText('last 60 s',L,h-7); cx.textAlign='right'; cx.fillText('now',w-R,h-7);
+    const off=300-s.hist.length;
+    cx.strokeStyle=css('--accent'); cx.lineWidth=2.2; cx.beginPath();
+    s.hist.forEach((p,i)=>{const px=x(i+off),py=y(Math.max(2,Math.min(12,p))); i?cx.lineTo(px,py):cx.moveTo(px,py);}); cx.stroke();
+    if(s.hist.length){const p=s.hist[s.hist.length-1];cx.fillStyle=css('--accent');cx.beginPath();cx.arc(x(299),y(Math.max(2,Math.min(12,p))),4.5,0,7);cx.fill();}
+  }
+  init();
+  setTimeout(()=>{ s.x+=1.3; log('a','Demo: an acidic batch arrives from the dye line.'); },1500);
+  setInterval(tick,200);
+
+  /* ---------- finance model (same formulas as AquaSync_ROI_Model.xlsx) ---------- */
+  const BASE={kw:11,hrs:24,aerdays:365,days:300,naoh:15,naohp:3.00,acid:5,acidp:1.50,sludge:1.5,sludgep:1200,tariff:0.2983,gef:0.740,chem:20,energy:25,sred:10,capex:14000,opex:2500};
+  const rm=v=>(v<0?'(RM '+Math.round(-v).toLocaleString('en-MY')+')':'RM '+Math.round(v).toLocaleString('en-MY'));
+  const num=(v,d=0)=>v.toLocaleString('en-MY',{minimumFractionDigits:d,maximumFractionDigits:d});
+  function fmLoad(){Object.keys(BASE).forEach(k=>{$('f_'+k).value=BASE[k];}); fmCalc();}
+  function fmCalc(){
+    const v={}; Object.keys(BASE).forEach(k=>{const x=parseFloat($('f_'+k).value); v[k]=isFinite(x)?x:0;});
+    const bchem=(v.naoh*v.naohp+v.acid*v.acidp)*v.days, bkwh=v.kw*v.hrs*v.aerdays, belec=bkwh*v.tariff, bsl=v.sludge*12*v.sludgep;
+    const schem=bchem*v.chem/100, selec=belec*v.energy/100, ssl=bsl*v.sred/100, gross=schem+selec+ssl, net=gross-v.opex;
+    const pay=net>0?v.capex/net*12:null, y3=3*net-v.capex, roi=v.capex>0?y3/v.capex:0;
+    const kwh=bkwh*v.energy/100, co2=kwh/1000*v.gef, kg=(v.naoh+v.acid)*v.days*v.chem/100;
+    const set=(id,t)=>{$(id).textContent=t;};
+    set('o_bchem',rm(bchem)+' /yr'); set('o_bkwh',num(bkwh)+' kWh/yr'); set('o_belec',rm(belec)+' /yr'); set('o_bsl',rm(bsl)+' /yr');
+    set('o_schem',rm(schem)+' /yr'); set('o_selec',rm(selec)+' /yr'); set('o_ssl',rm(ssl)+' /yr');
+    set('o_gross',rm(gross)+' /yr'); set('o_net',rm(net)+' /yr'); set('o_pay',pay===null?'Not paid back':num(pay,1)+' months');
+    set('o_3y',rm(y3)); set('o_roi',num(roi*100,1)+'%'); set('o_kwh',num(kwh)+' kWh/yr'); set('o_co2',num(co2,1)+' t/yr'); set('o_kg',num(kg)+' kg/yr');
+  }
+  Object.keys(BASE).forEach(k=>$('f_'+k).addEventListener('input',fmCalc));
+  $('fmReset').onclick=fmLoad; fmLoad();
+
+  /* ---------- copy buttons ---------- */
+  document.querySelectorAll('.copy').forEach(b=>b.onclick=()=>{
+    const el=$(b.dataset.copy), txt=el.textContent;
+    const done=()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1500);};
+    const sel=()=>{const r=document.createRange();r.selectNodeContents(el);const g=getSelection();g.removeAllRanges();g.addRange(r);b.textContent='Selected';setTimeout(()=>b.textContent='Copy',1500);};
+    try{navigator.clipboard.writeText(txt).then(done,sel);}catch(e){sel();}
+  });
+
+  /* ---------- nav: mark the section in view ---------- */
+  const links=[...document.querySelectorAll('.nav a.l')];
+  const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id)); }); },{rootMargin:'-45% 0px -50% 0px'});
+    secs.forEach(x=>io.observe(x));
+  }
+})();
+</script>
+</body>
+</html>

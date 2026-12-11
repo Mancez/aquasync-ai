@@ -1,0 +1,453 @@
+<title>AquaSync Wiring Diagram</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one engineering drawing sheet with a title block, then a tick-off wire list. Wire colours carry meaning: red 12 V, orange 5 V, ink GND, blue sensor signal, violet control. */
+:root{
+  --paper:#F1F5F8; --surface:#FFFFFF; --ink:#0E2233; --muted:#566977; --line:#D3DDE5;
+  --water:#1B5DA6; --water-soft:#E0EBF6;
+  --v12:#C62C2C; --v5:#D97A00; --gnd:#0E2233; --sig:#1B5DA6; --ctl:#6A3FC0; --ok:#24804F; --warn:#A86A00;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"Public Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0A151E; --surface:#0F202D; --ink:#E4ECF2; --muted:#91A4B3; --line:#1E3445;
+  --water:#5B9FE6; --water-soft:#122F48;
+  --v12:#F06262; --v5:#F2A33A; --gnd:#E4ECF2; --sig:#5B9FE6; --ctl:#A98BF2; --ok:#4CBB80; --warn:#E0A43A; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0A151E; --surface:#0F202D; --ink:#E4ECF2; --muted:#91A4B3; --line:#1E3445;
+  --water:#5B9FE6; --water-soft:#122F48;
+  --v12:#F06262; --v5:#F2A33A; --gnd:#E4ECF2; --sig:#5B9FE6; --ctl:#A98BF2; --ok:#4CBB80; --warn:#E0A43A; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 56px}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800}
+h2{font-size:1.4rem;font-weight:800}
+h3{font-size:1rem;font-weight:600}
+p{margin:0}
+.tag{font:600 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--water)}
+.muted{color:var(--muted)}
+.mono{font-family:var(--mono)}
+:focus-visible{outline:2px solid var(--water);outline-offset:2px}
+
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:20px;align-items:flex-end;margin-bottom:22px}
+.top>*{min-width:0}
+.top p{margin-top:10px;max-width:64ch}
+.changes{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.changes li{font-size:.84rem;background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:5px 12px}
+.changes b{color:var(--water);font-weight:600;margin-right:4px}
+
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.sheet svg{display:block;width:100%;min-width:940px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:.84rem;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{display:inline-block;width:28px;height:0;border-top:3px solid}
+
+/* svg */
+.box{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.core{fill:var(--water-soft);stroke:var(--water);stroke-width:2}
+.res{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.motor{fill:var(--surface);stroke:var(--ink);stroke-width:1.8}
+.w{fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.w12{stroke:var(--v12)} .w5{stroke:var(--v5)} .wg{stroke:var(--gnd)} .ws{stroke:var(--sig)} .wc{stroke:var(--ctl)}
+.d12{fill:var(--v12)} .d5{fill:var(--v5)} .dg{fill:var(--gnd)} .ds{fill:var(--sig)}
+.diode{fill:var(--ink);stroke:var(--ink);stroke-width:1.5}
+.pinsq{fill:var(--ink)}
+.t-title{font:600 14px var(--body);fill:var(--ink)}
+.t-big{font:800 22px var(--display);font-stretch:112%;fill:var(--ink)}
+.t-sub{font:400 11.5px var(--body);fill:var(--muted)}
+.t-pin{font:600 11px var(--mono);fill:var(--ink)}
+.t-tag{font:600 11px var(--mono);fill:var(--water)}
+.t-r12{font:600 12px var(--mono);fill:var(--v12)}
+.t-r5{font:600 12px var(--mono);fill:var(--v5)}
+.t-c{font:400 11px var(--mono);fill:var(--ctl)}
+.t-s{font:400 11px var(--mono);fill:var(--sig)}
+.tb{fill:var(--surface);stroke:var(--ink);stroke-width:1.2}
+.tbl-line{stroke:var(--ink);stroke-width:1}
+
+/* notes */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.grid2>*{min-width:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.card h3{margin-bottom:10px}
+.card ul{margin:0;padding-left:18px}
+.card li{margin:6px 0;font-size:.92rem}
+.card li b{font-weight:600}
+.card.warn{border-color:var(--warn)}
+.card.warn h3{color:var(--warn)}
+@media (max-width:820px){.grid2{grid-template-columns:1fr}}
+
+/* wire list */
+.wl{margin-top:36px}
+.wl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
+.prog{display:flex;align-items:center;gap:12px;font:600 .86rem var(--mono)}
+.bar{width:160px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar span{display:block;height:100%;width:0;background:var(--ok);transition:width .2s}
+@media (prefers-reduced-motion:reduce){.bar span{transition:none}}
+.btn{font:600 .82rem var(--body);padding:8px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.scroll{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 .7rem/1.2 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--paper)}
+tr.grp td{font:600 .74rem var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--water);background:var(--water-soft)}
+td.ck{width:40px}
+td.ck input{width:18px;height:18px;accent-color:var(--ok);cursor:pointer}
+tr.done td:not(.ck){color:var(--muted);text-decoration:line-through;text-decoration-color:var(--line)}
+.sw{display:inline-block;width:22px;height:0;border-top:3px solid;vertical-align:middle;margin-right:6px}
+.c12{border-color:var(--v12)} .c5{border-color:var(--v5)} .cg{border-color:var(--gnd)} .cs{border-color:var(--sig)} .cc{border-color:var(--ctl)}
+td.n{white-space:nowrap;font-family:var(--mono);color:var(--muted)}
+td.pinc{font-family:var(--mono);font-size:.84rem;white-space:nowrap}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="tag">AquaSync AI · Rev C · 6 Nov 2026</div>
+      <h1 style="margin-top:10px">Wiring diagram</h1>
+      <p class="muted">The latest full circuit, matching the ESP32 code (AquaSync_ESP32.ino) and the website. Wire one group at a time and tick each wire off in the list below.</p>
+    </div>
+  </div>
+
+  <ul class="changes" aria-label="What changed since the last diagram">
+    <li><b>New</b>Voltage divider on turbidity too (R3, R4)</li>
+    <li><b>New</b>Flyback diodes on all 3 motors (D1–D3)</li>
+    <li><b>New</b>D4184 MOSFET module, works at 3.3 V</li>
+    <li><b>New</b>Optional 3 A fuse on the 12 V line</li>
+    <li><b>Fixed</b>pH on GPIO35, turbidity on GPIO34</li>
+  </ul>
+
+  <div class="sheet">
+    <svg viewBox="0 0 1200 840" role="img" aria-labelledby="dtitle">
+      <title id="dtitle">AquaSync AI wiring: 12 V adapter feeds an LM2596 buck converter (5 V), relay module and MOSFET module. ESP32 reads pH on GPIO35 and turbidity on GPIO34 through 10k/20k dividers, drives relay IN1 and IN2 from GPIO27 and GPIO26, and the MOSFET from GPIO25.</title>
+      <defs>
+        <g id="gnd" style="stroke:var(--gnd);stroke-width:2;fill:none;stroke-linecap:round">
+          <path d="M0 0V10M-11 10H11M-7 15.5H7M-3 21H3"/>
+        </g>
+      </defs>
+
+      <!-- ===== RAILS ===== -->
+      <path class="w w12" d="M160 110V96M160 62V40H1170V585H900"/>
+      <text x="262" y="31" class="t-r12">+12 V</text>
+      <text x="1160" y="31" class="t-r12" text-anchor="end">+12 V</text>
+      <path class="w w5" d="M240 620V80H730V200"/>
+      <text x="262" y="71" class="t-r5">+5 V</text>
+
+      <!-- fuse F1 -->
+      <rect x="152" y="62" width="16" height="34" rx="3" class="res"/>
+      <path d="M160 66V92" style="stroke:var(--ink);stroke-width:1.2"/>
+      <text x="144" y="76" class="t-pin" text-anchor="end">F1 3 A</text>
+      <text x="144" y="90" class="t-sub" text-anchor="end">optional</text>
+
+      <!-- ===== 12 V ADAPTER ===== -->
+      <rect x="40" y="110" width="160" height="70" rx="6" class="box"/>
+      <text x="120" y="140" class="t-title" text-anchor="middle">12 V 5 A adapter</text>
+      <text x="120" y="158" class="t-sub" text-anchor="middle">via DC barrel jack</text>
+      <text x="170" y="126" class="t-pin">+</text>
+      <text x="90" y="174" class="t-pin">−</text>
+      <path class="w wg" d="M80 180V190"/><use href="#gnd" x="80" y="190"/>
+
+      <!-- ===== LM2596 ===== -->
+      <rect x="40" y="250" width="160" height="130" rx="6" class="box"/>
+      <text x="56" y="272" class="t-tag">U1</text>
+      <text x="120" y="304" class="t-title" text-anchor="middle">LM2596 buck</text>
+      <text x="120" y="322" class="t-sub" text-anchor="middle">set to 5.0 V first</text>
+      <text x="192" y="284" class="t-pin" text-anchor="end">IN+</text>
+      <text x="192" y="344" class="t-pin" text-anchor="end">OUT+</text>
+      <text x="120" y="372" class="t-pin" text-anchor="middle">IN− / OUT−</text>
+      <path class="w w12" d="M200 280H225V40"/><circle cx="225" cy="40" r="4" class="d12"/>
+      <path class="w w5" d="M200 340H240"/><circle cx="240" cy="340" r="4" class="d5"/>
+      <path class="w wg" d="M120 380V392"/><use href="#gnd" x="120" y="392"/>
+
+      <!-- ===== pH BOARD ===== -->
+      <rect x="40" y="430" width="160" height="100" rx="6" class="box"/>
+      <text x="56" y="452" class="t-tag">AIT-101</text>
+      <text x="56" y="474" class="t-title">pH board</text>
+      <text x="56" y="491" class="t-sub">BNC ← E-201-C probe</text>
+      <text x="56" y="507" class="t-sub">Do, To: leave empty</text>
+      <text x="192" y="454" class="t-pin" text-anchor="end">VCC</text>
+      <text x="192" y="504" class="t-pin" text-anchor="end">Po</text>
+      <text x="92" y="524" class="t-pin">GND</text>
+      <path class="w w5" d="M200 450H240"/><circle cx="240" cy="450" r="4" class="d5"/>
+      <path class="w wg" d="M80 530V540"/><use href="#gnd" x="80" y="540"/>
+
+      <!-- pH divider R1/R2 (hop over 5 V line) -->
+      <path class="w ws" d="M200 500H233A7 7 0 0 1 247 500H280M340 500H430"/>
+      <rect x="280" y="492" width="60" height="16" rx="2" class="res"/>
+      <text x="310" y="485" class="t-pin" text-anchor="middle">R1 10 kΩ</text>
+      <circle cx="360" cy="500" r="4" class="ds"/>
+      <path class="w ws" d="M360 500V515"/>
+      <rect x="352" y="515" width="16" height="50" rx="2" class="res"/>
+      <text x="376" y="545" class="t-pin">R2 20 kΩ</text>
+      <path class="w wg" d="M360 565V575"/><use href="#gnd" x="360" y="575"/>
+
+      <!-- ===== TURBIDITY BOARD ===== -->
+      <rect x="40" y="600" width="160" height="100" rx="6" class="box"/>
+      <text x="56" y="622" class="t-tag">AIT-102</text>
+      <text x="56" y="644" class="t-title">Turbidity board</text>
+      <text x="56" y="661" class="t-sub">probe on its header</text>
+      <text x="192" y="624" class="t-pin" text-anchor="end">VCC</text>
+      <text x="192" y="674" class="t-pin" text-anchor="end">AO</text>
+      <text x="92" y="694" class="t-pin">GND</text>
+      <path class="w w5" d="M200 620H240"/>
+      <path class="w wg" d="M80 700V710"/><use href="#gnd" x="80" y="710"/>
+
+      <!-- turbidity divider R3/R4 -->
+      <path class="w ws" d="M200 670H280M340 670H430"/>
+      <rect x="280" y="662" width="60" height="16" rx="2" class="res"/>
+      <text x="310" y="655" class="t-pin" text-anchor="middle">R3 10 kΩ</text>
+      <circle cx="360" cy="670" r="4" class="ds"/>
+      <path class="w ws" d="M360 670V685"/>
+      <rect x="352" y="685" width="16" height="50" rx="2" class="res"/>
+      <text x="376" y="715" class="t-pin">R4 20 kΩ</text>
+      <path class="w wg" d="M360 735V745"/><use href="#gnd" x="360" y="745"/>
+
+      <!-- ===== ESP32 ===== -->
+      <rect x="430" y="200" width="180" height="520" rx="8" class="core"/>
+      <text x="520" y="410" class="t-big" text-anchor="middle">ESP32</text>
+      <text x="520" y="430" class="t-sub" text-anchor="middle">NodeMCU-32S</text>
+      <text x="520" y="446" class="t-sub" text-anchor="middle">USB → laptop for upload</text>
+      <rect x="467" y="197" width="6" height="6" class="pinsq"/>
+      <text x="470" y="222" class="t-pin" text-anchor="middle">VIN</text>
+      <path class="w w5" d="M470 200V80"/><circle cx="470" cy="80" r="4" class="d5"/>
+      <rect x="467" y="717" width="6" height="6" class="pinsq"/>
+      <text x="470" y="710" class="t-pin" text-anchor="middle">GND</text>
+      <path class="w wg" d="M470 720V732"/><use href="#gnd" x="470" y="732"/>
+      <rect x="427" y="497" width="6" height="6" class="pinsq"/>
+      <text x="440" y="504" class="t-pin">GPIO35</text>
+      <text x="440" y="518" class="t-sub">ADC1 · pH</text>
+      <rect x="427" y="667" width="6" height="6" class="pinsq"/>
+      <text x="440" y="674" class="t-pin">GPIO34</text>
+      <text x="440" y="688" class="t-sub">ADC1 · turbidity</text>
+      <rect x="607" y="297" width="6" height="6" class="pinsq"/>
+      <text x="600" y="304" class="t-pin" text-anchor="end">GPIO27</text>
+      <rect x="607" y="327" width="6" height="6" class="pinsq"/>
+      <text x="600" y="334" class="t-pin" text-anchor="end">GPIO26</text>
+      <rect x="607" y="597" width="6" height="6" class="pinsq"/>
+      <text x="600" y="604" class="t-pin" text-anchor="end">GPIO25</text>
+      <text x="600" y="618" class="t-sub" text-anchor="end">PWM</text>
+
+      <!-- control lines -->
+      <path class="w wc" d="M610 300H700"/><text x="655" y="293" class="t-c" text-anchor="middle">acid</text>
+      <path class="w wc" d="M610 330H700"/><text x="655" y="347" class="t-c" text-anchor="middle">base</text>
+      <path class="w wc" d="M610 600H720"/><text x="665" y="593" class="t-c" text-anchor="middle">speed</text>
+
+      <!-- ===== RELAY MODULE ===== -->
+      <rect x="700" y="200" width="160" height="180" rx="6" class="box"/>
+      <text x="730" y="218" class="t-pin" text-anchor="middle">VCC</text>
+      <text x="800" y="218" class="t-pin" text-anchor="middle">COM1</text>
+      <text x="840" y="232" class="t-pin" text-anchor="middle">COM2</text>
+      <text x="708" y="304" class="t-pin">IN1</text>
+      <text x="708" y="334" class="t-pin">IN2</text>
+      <text x="852" y="254" class="t-pin" text-anchor="end">NO1</text>
+      <text x="852" y="344" class="t-pin" text-anchor="end">NO2</text>
+      <text x="730" y="372" class="t-pin" text-anchor="middle">GND</text>
+      <text x="785" y="282" class="t-title" text-anchor="middle">Relay module</text>
+      <text x="785" y="299" class="t-sub" text-anchor="middle">K1 acid · K2 base</text>
+      <text x="785" y="315" class="t-sub" text-anchor="middle">active-LOW</text>
+      <text x="785" y="331" class="t-sub" text-anchor="middle">NC: leave empty</text>
+      <path class="w w12" d="M800 200V40"/><circle cx="800" cy="40" r="4" class="d12"/>
+      <path class="w w12" d="M840 200V40"/><circle cx="840" cy="40" r="4" class="d12"/>
+      <path class="w wg" d="M730 380V390"/><use href="#gnd" x="730" y="390"/>
+
+      <!-- acid pump P-201 -->
+      <path class="w w12" d="M860 250H1000V268M1000 316V336"/>
+      <circle cx="1000" cy="292" r="24" class="motor"/><text x="1000" y="298" class="t-title" text-anchor="middle">M</text>
+      <path class="w w12" d="M1000 258H1060V280M1060 304V326H1000"/>
+      <polygon points="1060,280 1050,304 1070,304" class="diode"/><path d="M1049 280H1071" style="stroke:var(--ink);stroke-width:2.4"/>
+      <circle cx="1000" cy="258" r="4" class="d12"/><circle cx="1000" cy="326" r="4" class="dg"/>
+      <path class="w wg" d="M1000 326V336"/><use href="#gnd" x="1000" y="336"/>
+      <text x="1078" y="290" class="t-pin">D1</text><text x="1078" y="304" class="t-sub">1N4007</text>
+      <text x="968" y="290" class="t-tag" text-anchor="end">P-201</text><text x="968" y="305" class="t-sub" text-anchor="end">acid pump</text>
+      <text x="988" y="276" class="t-pin" text-anchor="end">+</text>
+
+      <!-- base pump P-202 -->
+      <path class="w w12" d="M860 340H900V440H1000V458M1000 506V526"/>
+      <circle cx="1000" cy="482" r="24" class="motor"/><text x="1000" y="488" class="t-title" text-anchor="middle">M</text>
+      <path class="w w12" d="M1000 448H1060V470M1060 494V516H1000"/>
+      <polygon points="1060,470 1050,494 1070,494" class="diode"/><path d="M1049 470H1071" style="stroke:var(--ink);stroke-width:2.4"/>
+      <circle cx="1000" cy="448" r="4" class="d12"/><circle cx="1000" cy="516" r="4" class="dg"/>
+      <path class="w wg" d="M1000 516V526"/><use href="#gnd" x="1000" y="526"/>
+      <text x="1078" y="480" class="t-pin">D2</text><text x="1078" y="494" class="t-sub">1N4007</text>
+      <text x="968" y="480" class="t-tag" text-anchor="end">P-202</text><text x="968" y="495" class="t-sub" text-anchor="end">base pump</text>
+      <text x="988" y="466" class="t-pin" text-anchor="end">+</text>
+
+      <!-- ===== MOSFET MODULE ===== -->
+      <rect x="720" y="560" width="180" height="120" rx="6" class="box"/>
+      <text x="736" y="580" class="t-tag">Q1</text>
+      <text x="728" y="604" class="t-pin">PWM</text>
+      <text x="728" y="649" class="t-pin">GND</text>
+      <text x="892" y="589" class="t-pin" text-anchor="end">VIN+</text>
+      <text x="892" y="629" class="t-pin" text-anchor="end">VIN−</text>
+      <text x="780" y="672" class="t-pin" text-anchor="middle">OUT+</text>
+      <text x="860" y="672" class="t-pin" text-anchor="middle">OUT−</text>
+      <text x="815" y="614" class="t-title" text-anchor="middle">MOSFET</text>
+      <text x="815" y="630" class="t-sub" text-anchor="middle">D4184 module</text>
+      <path class="w wg" d="M720 645H695V655"/><use href="#gnd" x="695" y="655"/>
+      <path class="w wg" d="M900 625H930V635"/><use href="#gnd" x="930" y="635"/>
+
+      <!-- aerator B-301 -->
+      <path class="w w12" d="M780 680V770H798M860 680V770H842M780 715H805M829 715H860"/>
+      <polygon points="805,715 829,705 829,725" class="diode"/><path d="M805 704V726" style="stroke:var(--ink);stroke-width:2.4"/>
+      <circle cx="780" cy="715" r="4" class="d12"/><circle cx="860" cy="715" r="4" class="d12"/>
+      <text x="817" y="698" class="t-pin" text-anchor="middle">D3</text>
+      <circle cx="820" cy="770" r="22" class="motor"/><text x="820" y="776" class="t-title" text-anchor="middle">M</text>
+      <text x="770" y="764" class="t-pin" text-anchor="end">+</text>
+      <text x="820" y="812" class="t-tag" text-anchor="middle">B-301</text>
+      <text x="820" y="827" class="t-sub" text-anchor="middle">aerator pump</text>
+      <text x="817" y="741" class="t-sub" text-anchor="middle">1N5819</text>
+
+      <!-- ===== TITLE BLOCK ===== -->
+      <rect x="940" y="700" width="240" height="126" class="tb"/>
+      <path class="tbl-line" d="M940 744H1180M940 772H1180M940 800H1180M1060 772V826"/>
+      <text x="952" y="722" class="t-title">AquaSync AI</text>
+      <text x="952" y="737" class="t-sub">Bench prototype wiring diagram</text>
+      <text x="952" y="762" class="t-sub">Drawn for: M. Akmal Fahmi, IIUM</text>
+      <text x="952" y="790" class="t-pin">REV C</text>
+      <text x="1072" y="790" class="t-pin">06-11-2026</text>
+      <text x="952" y="818" class="t-sub">Firmware v1.0</text>
+      <text x="1072" y="818" class="t-sub">Sheet 1 of 1</text>
+    </svg>
+    <div class="legend">
+      <span><i style="border-color:var(--v12)"></i>12 V power and pump lines</span>
+      <span><i style="border-color:var(--v5)"></i>5 V logic power</span>
+      <span><i style="border-color:var(--gnd)"></i>Ground</span>
+      <span><i style="border-color:var(--sig)"></i>Sensor signal</span>
+      <span><i style="border-color:var(--ctl)"></i>ESP32 control output</span>
+      <span class="mono">⏚ every ground symbol is the same common wire</span>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Rules for this circuit</h3>
+      <ul>
+        <li><b>One common ground.</b> Adapter −, LM2596 OUT−, ESP32 GND, both sensor boards, relay, MOSFET and both pump − wires all join the breadboard blue rail.</li>
+        <li><b>Dividers protect the ESP32.</b> 10 kΩ then 20 kΩ turns a 5 V sensor output into at most 3.33 V. No 20 kΩ? Use two 10 kΩ in series.</li>
+        <li><b>Diode stripe goes to +.</b> The stripe on D1–D3 faces the motor's + wire. They absorb the voltage spike when a motor switches off.</li>
+        <li><b>ADC1 pins only.</b> GPIO34 and GPIO35 keep working while Wi-Fi is on. ADC2 pins do not.</li>
+      </ul>
+    </div>
+    <div class="card warn">
+      <h3>If something doesn't behave</h3>
+      <ul>
+        <li><b>Pump runs at start-up:</b> your relay is not active-LOW. Set <span class="mono">RELAY_ACTIVE_LOW = false</span> in the code.</li>
+        <li><b>Relay clicks ON but never OFF:</b> remove the JD-VCC jumper, connect relay VCC to ESP32 <span class="mono">3V3</span>, and JD-VCC to 5 V.</li>
+        <li><b>Still using the IRF520:</b> SIG → GPIO25, GND → GND, VIN → 12 V, V+/V− → aerator. If the aerator runs weak, swap in the D4184 (about RM 5).</li>
+        <li><b>pH reads 13–14 or 0:</b> check the BNC is twisted on and the Po wire reaches R1, not the Do pin.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="wl">
+    <div class="wl-head">
+      <div>
+        <h2>Wire list</h2>
+        <p class="muted" style="margin-top:6px">Connect in this order, with power unplugged. Tick each wire as you finish it. Your ticks are saved in this browser.</p>
+      </div>
+      <div class="prog"><span id="count">0 / 0</span><div class="bar"><span id="barfill"></span></div><button class="btn" type="button" id="clear">Clear ticks</button></div>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th></th><th>#</th><th>From</th><th>To</th><th>Wire</th><th>Note</th></tr></thead>
+        <tbody id="wires">
+          <tr class="grp"><td colspan="6">1 · Power (check 5.0 V on the LM2596 display before step 5)</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w1" aria-label="Wire 1 done"></td><td class="n">1</td><td>12 V adapter → DC jack <b>+</b></td><td>F1 fuse → 12 V rail</td><td><span class="sw c12"></span>red</td><td>Fuse is optional but cheap protection.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w2" aria-label="Wire 2 done"></td><td class="n">2</td><td>DC jack <b>−</b></td><td>LM2596 IN−</td><td><span class="sw cg"></span>black</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w3" aria-label="Wire 3 done"></td><td class="n">3</td><td>12 V rail</td><td>LM2596 IN+</td><td><span class="sw c12"></span>red</td><td>Already done and tested at 5.0 V.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w4" aria-label="Wire 4 done"></td><td class="n">4</td><td>LM2596 OUT−</td><td>Breadboard blue (−) rail</td><td><span class="sw cg"></span>black</td><td>This rail is the common ground.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w5" aria-label="Wire 5 done"></td><td class="n">5</td><td>LM2596 OUT+ (5.0 V)</td><td>Breadboard red (+) rail</td><td><span class="sw c5"></span>orange</td><td>This rail is +5 V only. Never put 12 V here.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w6" aria-label="Wire 6 done"></td><td class="n">6</td><td>+5 V rail</td><td class="pinc">ESP32 VIN</td><td><span class="sw c5"></span>orange</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w7" aria-label="Wire 7 done"></td><td class="n">7</td><td class="pinc">ESP32 GND</td><td>Blue (−) rail</td><td><span class="sw cg"></span>black</td><td></td></tr>
+
+          <tr class="grp"><td colspan="6">2 · pH sensor</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w8" aria-label="Wire 8 done"></td><td class="n">8</td><td>+5 V rail</td><td>pH board VCC</td><td><span class="sw c5"></span>orange</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w9" aria-label="Wire 9 done"></td><td class="n">9</td><td>pH board GND</td><td>Blue (−) rail</td><td><span class="sw cg"></span>black</td><td>Either GND pin on the board.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w10" aria-label="Wire 10 done"></td><td class="n">10</td><td>pH board Po</td><td>R1 10 kΩ, one leg</td><td><span class="sw cs"></span>blue</td><td>Not Do or To.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w11" aria-label="Wire 11 done"></td><td class="n">11</td><td>R1 other leg</td><td class="pinc">ESP32 GPIO35</td><td><span class="sw cs"></span>blue</td><td>Put R1 and R2 in the same breadboard row here.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w12" aria-label="Wire 12 done"></td><td class="n">12</td><td>GPIO35 row</td><td>R2 20 kΩ → blue (−) rail</td><td><span class="sw cg"></span>resistor</td><td></td></tr>
+
+          <tr class="grp"><td colspan="6">3 · Turbidity sensor</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w13" aria-label="Wire 13 done"></td><td class="n">13</td><td>+5 V rail</td><td>Turbidity board VCC</td><td><span class="sw c5"></span>orange</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w14" aria-label="Wire 14 done"></td><td class="n">14</td><td>Turbidity board GND</td><td>Blue (−) rail</td><td><span class="sw cg"></span>black</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w15" aria-label="Wire 15 done"></td><td class="n">15</td><td>Turbidity board AO</td><td>R3 10 kΩ, one leg</td><td><span class="sw cs"></span>blue</td><td>Set the board switch to A (analog) if it has one.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w16" aria-label="Wire 16 done"></td><td class="n">16</td><td>R3 other leg</td><td class="pinc">ESP32 GPIO34</td><td><span class="sw cs"></span>blue</td><td>New: the turbidity signal also needs the divider.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w17" aria-label="Wire 17 done"></td><td class="n">17</td><td>GPIO34 row</td><td>R4 20 kΩ → blue (−) rail</td><td><span class="sw cg"></span>resistor</td><td></td></tr>
+
+          <tr class="grp"><td colspan="6">4 · Relay module and dosing pumps</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w18" aria-label="Wire 18 done"></td><td class="n">18</td><td>+5 V rail</td><td>Relay VCC</td><td><span class="sw c5"></span>orange</td><td>Leave the JD-VCC jumper on.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w19" aria-label="Wire 19 done"></td><td class="n">19</td><td>Relay GND</td><td>Blue (−) rail</td><td><span class="sw cg"></span>black</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w20" aria-label="Wire 20 done"></td><td class="n">20</td><td class="pinc">ESP32 GPIO27</td><td>Relay IN1</td><td><span class="sw cc"></span>violet</td><td>K1 · acid pump</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w21" aria-label="Wire 21 done"></td><td class="n">21</td><td class="pinc">ESP32 GPIO26</td><td>Relay IN2</td><td><span class="sw cc"></span>violet</td><td>K2 · base pump</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w22" aria-label="Wire 22 done"></td><td class="n">22</td><td>12 V rail</td><td>Relay COM1 and COM2</td><td><span class="sw c12"></span>red</td><td>Two short wires, or one wire looped between both COMs.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w23" aria-label="Wire 23 done"></td><td class="n">23</td><td>Relay NO1</td><td>Acid pump P-201 +</td><td><span class="sw c12"></span>red</td><td>NC terminals stay empty.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w24" aria-label="Wire 24 done"></td><td class="n">24</td><td>Relay NO2</td><td>Base pump P-202 +</td><td><span class="sw c12"></span>red</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w25" aria-label="Wire 25 done"></td><td class="n">25</td><td>Both pump − wires</td><td>Blue (−) rail / 12 V GND</td><td><span class="sw cg"></span>black</td><td>Use thicker wire in a terminal block, not Dupont.</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w26" aria-label="Wire 26 done"></td><td class="n">26</td><td>D1, D2 (1N4007)</td><td>Across each pump</td><td><span class="sw cg"></span>diode</td><td>Stripe to the pump's + wire.</td></tr>
+
+          <tr class="grp"><td colspan="6">5 · MOSFET module and aerator</td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w27" aria-label="Wire 27 done"></td><td class="n">27</td><td class="pinc">ESP32 GPIO25</td><td>MOSFET PWM (SIG)</td><td><span class="sw cc"></span>violet</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w28" aria-label="Wire 28 done"></td><td class="n">28</td><td>MOSFET signal GND</td><td>Blue (−) rail</td><td><span class="sw cg"></span>black</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w29" aria-label="Wire 29 done"></td><td class="n">29</td><td>12 V rail</td><td>MOSFET VIN+</td><td><span class="sw c12"></span>red</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w30" aria-label="Wire 30 done"></td><td class="n">30</td><td>MOSFET VIN−</td><td>Blue (−) rail / 12 V GND</td><td><span class="sw cg"></span>black</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w31" aria-label="Wire 31 done"></td><td class="n">31</td><td>MOSFET OUT+ / OUT−</td><td>Aerator + / −</td><td><span class="sw c12"></span>red / black</td><td></td></tr>
+          <tr><td class="ck"><input type="checkbox" id="w32" aria-label="Wire 32 done"></td><td class="n">32</td><td>D3 (1N5819)</td><td>Across the aerator</td><td><span class="sw cg"></span>diode</td><td>Stripe to +. A fast diode suits PWM; 1N4007 works if that's all you have.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Parts to add to your kit</h3>
+      <ul>
+        <li>2 × 10 kΩ and 2 × 20 kΩ resistors (R1–R4)</li>
+        <li>2 × 1N4007 diodes (D1, D2) and 1 × 1N5819 (D3)</li>
+        <li>1 × D4184 MOSFET module, if the IRF520 runs the aerator weakly</li>
+        <li>Optional: inline 3 A fuse holder for F1</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Before you plug in 12 V</h3>
+      <ul>
+        <li>LM2596 display reads <b>5.0</b> with the OUT light on.</li>
+        <li>No red (12 V) wire touches the red (+) breadboard rail or any ESP32 pin.</li>
+        <li>With power on and probes in water, GPIO34 and GPIO35 measure below 3.3 V on a multimeter.</li>
+        <li>Electronics sit above the tank and away from splashes.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const KEY='aquasync-wires-revC';
+  const boxes=[...document.querySelectorAll('#wires input[type=checkbox]')];
+  let saved={};
+  try{ saved=JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ saved={}; }
+  function update(){
+    const done=boxes.filter(b=>b.checked).length;
+    document.getElementById('count').textContent=done+' / '+boxes.length+' wires';
+    document.getElementById('barfill').style.width=(done/boxes.length*100)+'%';
+    boxes.forEach(b=>b.closest('tr').classList.toggle('done',b.checked));
+  }
+  boxes.forEach(b=>{
+    b.checked=!!saved[b.id];
+    b.addEventListener('change',()=>{
+      saved[b.id]=b.checked;
+      try{ localStorage.setItem(KEY,JSON.stringify(saved)); }catch(e){}
+      update();
+    });
+  });
+  document.getElementById('clear').onclick=()=>{
+    boxes.forEach(b=>b.checked=false); saved={};
+    try{ localStorage.removeItem(KEY); }catch(e){}
+    update();
+  };
+  update();
+})();
+</script>

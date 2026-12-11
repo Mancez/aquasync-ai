@@ -1,0 +1,415 @@
+<title>AquaSync Build Concept</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,600;112,800&family=Public+Sans:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: drawing sheet like the wiring diagram. Hero front elevation with numbered callouts, then plan view and box interior side by side. Materials get their own tokens. */
+:root{
+  --paper:#F1F5F8; --surface:#FFFFFF; --ink:#0E2233; --muted:#566977; --line:#D3DDE5;
+  --water:#1B5DA6; --water-soft:#E0EBF6;
+  --board:#DCC9A6; --panel:#E4ECF2; --abs:#C7D0D8; --abs-in:#DDE3E8; --glass:#CFE6F5; --tankfill:#F3F8FC;
+  --h2o:#8EC3EA; --tray:#5A646D; --metal:#AEB7C0; --metal-d:#4A545D;
+  --acid:#D64545; --base:#7A5CD6; --tube-acid:#E58C8C; --tube-base:#A893EC;
+  --display:"Archivo","Arial Narrow",Arial,sans-serif;
+  --body:"Public Sans","Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --paper:#0A151E; --surface:#0F202D; --ink:#E4ECF2; --muted:#91A4B3; --line:#1E3445;
+  --water:#5B9FE6; --water-soft:#122F48;
+  --board:#6E5C3E; --panel:#1A2C3A; --abs:#3B4853; --abs-in:#2C3842; --glass:#2B4A62; --tankfill:#13283A;
+  --h2o:#2D6FA8; --tray:#2E3840; --metal:#7F8B96; --metal-d:#56616B;
+  --acid:#EF6A6A; --base:#9C84F0; --tube-acid:#C46A6A; --tube-base:#8A74D6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0A151E; --surface:#0F202D; --ink:#E4ECF2; --muted:#91A4B3; --line:#1E3445;
+  --water:#5B9FE6; --water-soft:#122F48;
+  --board:#6E5C3E; --panel:#1A2C3A; --abs:#3B4853; --abs-in:#2C3842; --glass:#2B4A62; --tankfill:#13283A;
+  --h2o:#2D6FA8; --tray:#2E3840; --metal:#7F8B96; --metal-d:#56616B;
+  --acid:#EF6A6A; --base:#9C84F0; --tube-acid:#C46A6A; --tube-base:#8A74D6; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font:400 15px/1.6 var(--body);margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:36px 56px}
+h1,h2,h3{font-family:var(--display);font-stretch:112%;text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800}
+h2{font-size:1.25rem;font-weight:800}
+p{margin:0}
+.tag{font:600 .72rem/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--water)}
+.muted{color:var(--muted)}
+.intro{margin:10px 0 22px;max-width:66ch}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+.sheet svg{display:block;width:100%;height:auto}
+.hero svg{min-width:900px}
+.sub svg{min-width:480px}
+.cap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px;padding:2px 4px}
+.cap h2{font-size:1.05rem}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 28px;list-style:none;padding:0;margin:18px 4px 4px}
+.keys li{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;font-size:.9rem;min-width:0}
+.keys b{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--water);color:var(--surface);font:600 .74rem var(--mono)}
+.keys span{min-width:0}
+.keys strong{font-weight:600}
+@media (max-width:900px){.keys{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.keys{grid-template-columns:1fr}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.grid2>*{min-width:0}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}}
+.notes{margin-top:16px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.notes ul{margin:10px 0 0;padding-left:18px;columns:2;column-gap:36px}
+.notes li{margin:0 0 8px;font-size:.92rem;break-inside:avoid}
+@media (max-width:760px){.notes ul{columns:1}}
+
+/* svg classes */
+.ink{stroke:var(--ink)}
+.board{fill:var(--board);stroke:var(--ink);stroke-width:1.5}
+.acr{fill:var(--panel);stroke:var(--muted);stroke-width:1.5;opacity:.95}
+.abs{fill:var(--abs);stroke:var(--ink);stroke-width:2}
+.absin{fill:var(--abs-in);stroke:var(--ink);stroke-width:1}
+.lid{fill:var(--glass);opacity:.38;stroke:var(--ink);stroke-width:1}
+.glare{stroke:#FFFFFF;opacity:.35;fill:none;stroke-linecap:round}
+.tank{fill:var(--tankfill);stroke:var(--ink);stroke-width:2}
+.h2o{fill:var(--h2o);opacity:.55}
+.tray{fill:var(--tray);stroke:var(--ink);stroke-width:1}
+.metal{fill:var(--metal);stroke:var(--ink);stroke-width:1}
+.metald{fill:var(--metal-d);stroke:var(--ink);stroke-width:1}
+.dark{fill:#262B31;stroke:#0B0D10;stroke-width:1}
+.pcbb{fill:#1E4E9E;stroke:#0E2A57;stroke-width:1}
+.pcbg{fill:#1D6A3A;stroke:#0E3A1F;stroke-width:1}
+.pcbk{fill:#1E2329;stroke:#0B0D10;stroke-width:1}
+.relay{fill:#3D86E8;stroke:#1C4E9C;stroke-width:1}
+.term{fill:#2E9B57;stroke:#155C30;stroke-width:1}
+.termb{fill:#2F6FD6;stroke:#173F80;stroke-width:1}
+.perf{fill:#C9A04A;stroke:#7C5E1E;stroke-width:1}
+.wago{fill:#EDEFF1;stroke:#6B7680;stroke-width:1}
+.lever{fill:#F28C28}
+.bottle{fill:#F4F6F8;stroke:var(--ink);stroke-width:1.5}
+.cable{fill:none;stroke:#1F2328;stroke-linecap:round;stroke-linejoin:round}
+.spiral{fill:none;stroke:#FFFFFF;opacity:.45;stroke-dasharray:2 6}
+.tA{fill:none;stroke:var(--tube-acid);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.tB{fill:none;stroke:var(--tube-base);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.wr{fill:none;stroke:#D64545;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.wo{fill:none;stroke:#E38B10;stroke-width:2.5;stroke-linecap:round}
+.wb{fill:none;stroke:#3A8BE0;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.wv{fill:none;stroke:#8A5CF0;stroke-width:2.5;stroke-linecap:round}
+.wk{fill:none;stroke:#1F2328;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.co circle{fill:var(--water);stroke:var(--surface);stroke-width:2}
+.co text{font:600 11.5px var(--mono);fill:var(--surface);text-anchor:middle;dominant-baseline:central}
+.t-l{font:600 12px var(--body);fill:var(--ink)}
+.t-s{font:400 11px var(--body);fill:var(--muted)}
+.t-m{font:600 10.5px var(--mono);fill:var(--ink)}
+.t-w{font:600 10.5px var(--mono);fill:#FFFFFF}
+.t-wl{font:400 9.5px var(--mono);fill:#D9E2EA}
+.dim{stroke:var(--muted);stroke-width:1;fill:none}
+</style>
+
+<div class="wrap">
+  <div class="tag">AquaSync AI · build concept · Nov 2026</div>
+  <h1 style="margin-top:10px">What the finished prototype looks like</h1>
+  <p class="intro muted">Everything sits on one 60 × 40 cm base board. The control box is raised on a back panel so it stays above the water, the chemicals and pumps sit in the middle, and the tank sits in a spill tray on the right. Sizes are approximate.</p>
+
+  <!-- ================= FRONT VIEW ================= -->
+  <div class="sheet hero">
+    <div class="cap"><h2>Front view</h2><span class="tag">What judges see</span></div>
+    <svg viewBox="0 0 1200 660" role="img" aria-label="Front view of the AquaSync AI prototype: raised control box with clear lid and emergency stop on the left, two dosing pumps above labelled acid and base bottles in the middle, and the treatment tank with pH and turbidity probes on a lab stand in a spill tray on the right.">
+      <!-- table + base -->
+      <rect x="30" y="620" width="1140" height="12" fill="var(--line)"/>
+      <rect x="70" y="598" width="1060" height="22" rx="3" class="board"/>
+
+      <!-- back panel -->
+      <rect x="100" y="120" width="360" height="478" rx="4" class="acr"/>
+      <rect x="112" y="580" width="44" height="18" class="metal"/><rect x="404" y="580" width="44" height="18" class="metal"/>
+
+      <!-- power cable to adapter -->
+      <path class="cable" stroke-width="5" d="M113 268H90Q78 268 78 280V604Q78 612 68 612H30"/>
+      <text x="32" y="650" class="t-s">to 12 V adapter</text>
+
+      <!-- aerator cable (behind bottles) -->
+      <path class="cable" stroke-width="5" d="M260 352V566Q260 586 280 586H748Q764 586 764 570V354Q764 340 778 340H806Q818 340 818 352V540"/>
+      <!-- pump power cable -->
+      <path class="cable" stroke-width="5" d="M320 352V450Q320 470 340 470H497Q515 470 515 452V332Q515 318 529 318H552"/>
+      <!-- sensor bundle in spiral wrap -->
+      <path class="cable" stroke-width="8" d="M380 352V425Q380 445 400 445H480Q500 445 500 425V118Q500 98 520 98H900Q920 98 920 118V214"/>
+      <path class="spiral" stroke-width="8" d="M380 352V425Q380 445 400 445H480Q500 445 500 425V118Q500 98 520 98H900Q920 98 920 118V214"/>
+      <path class="cable" stroke-width="4" d="M920 140Q920 128 932 128H966Q978 128 978 140V240"/>
+
+      <!-- ===== control box ===== -->
+      <rect x="125" y="150" width="310" height="190" rx="8" class="abs"/>
+      <!-- inside -->
+      <rect x="150" y="174" width="72" height="44" rx="2" class="pcbb"/>
+      <rect x="157" y="181" width="32" height="15" fill="#0B0D10"/><text x="173" y="192.5" font-family="JetBrains Mono,monospace" font-size="10" font-weight="600" fill="#FF5A5A" text-anchor="middle">5.00</text>
+      <rect x="196" y="180" width="18" height="10" fill="#2F6FD6"/><circle cx="208" cy="206" r="7" fill="#2A2F36"/>
+      <rect x="150" y="230" width="72" height="42" rx="2" class="perf"/>
+      <g fill="#E8D2A8" stroke="#7C5E1E" stroke-width=".8"><rect x="158" y="240" width="18" height="6" rx="3"/><rect x="158" y="256" width="18" height="6" rx="3"/><rect x="190" y="240" width="18" height="6" rx="3"/><rect x="190" y="256" width="18" height="6" rx="3"/></g>
+      <rect x="150" y="283" width="72" height="20" rx="2" class="wago"/>
+      <g class="lever"><rect x="155" y="286" width="9" height="8"/><rect x="168" y="286" width="9" height="8"/><rect x="181" y="286" width="9" height="8"/><rect x="194" y="286" width="9" height="8"/><rect x="207" y="286" width="9" height="8"/></g>
+      <rect x="235" y="172" width="96" height="136" rx="3" class="pcbk"/>
+      <rect x="238" y="178" width="12" height="124" class="term"/><rect x="316" y="178" width="12" height="124" class="term"/>
+      <rect x="256" y="186" width="54" height="108" rx="2" fill="#14181D" stroke="#454B52"/>
+      <rect x="263" y="192" width="40" height="32" rx="2" class="metal"/>
+      <rect x="274" y="290" width="18" height="9" class="metal"/><circle cx="300" cy="252" r="2.5" fill="#4DA3FF"/>
+      <rect x="345" y="172" width="78" height="72" rx="2" class="pcbb"/>
+      <g class="relay"><rect x="349" y="178" width="15" height="28" rx="1"/><rect x="367.5" y="178" width="15" height="28" rx="1"/><rect x="386" y="178" width="15" height="28" rx="1"/><rect x="404.5" y="178" width="15" height="28" rx="1"/></g>
+      <rect x="349" y="212" width="70" height="12" class="term"/>
+      <g fill="#FF5A5A"><circle cx="356" cy="234" r="2"/><circle cx="374" cy="234" r="2"/><circle cx="393" cy="234" r="2"/><circle cx="411" cy="234" r="2"/></g>
+      <rect x="345" y="256" width="78" height="48" rx="2" class="pcbg"/>
+      <rect x="350" y="262" width="26" height="12" class="termb"/><rect x="392" y="262" width="26" height="12" class="termb"/><rect x="372" y="284" width="16" height="11" fill="#0B0D10"/>
+      <path class="wo" d="M222 198H238"/><path class="wb" d="M222 251H238"/><path class="wv" d="M328 196H345"/><path class="wv" d="M328 282H345"/>
+      <!-- lid -->
+      <rect x="135" y="160" width="290" height="150" rx="4" class="lid"/>
+      <path class="glare" stroke-width="12" d="M152 300L230 166"/><path class="glare" stroke-width="4" d="M178 300L256 166"/>
+      <g class="metal"><circle cx="142" cy="167" r="3"/><circle cx="418" cy="167" r="3"/><circle cx="142" cy="303" r="3"/><circle cx="418" cy="303" r="3"/></g>
+      <text x="280" y="331" class="t-m" text-anchor="middle">AQUASYNC AI · CONTROL UNIT</text>
+      <!-- E-stop -->
+      <rect x="378" y="134" width="44" height="16" rx="3" fill="#F2C230" stroke="var(--ink)"/>
+      <path d="M372 134Q400 104 428 134Z" fill="#D32F2F" stroke="var(--ink)" stroke-width="1.5"/>
+      <!-- side ports -->
+      <rect x="113" y="176" width="12" height="28" rx="2" class="dark"/><rect x="115" y="181" width="8" height="8" fill="#FF5A5A"/>
+      <rect x="111" y="218" width="14" height="24" rx="3" class="dark"/>
+      <rect x="115" y="260" width="10" height="16" class="dark"/>
+      <!-- glands -->
+      <g fill="#7E8A94" stroke="var(--ink)" stroke-width="1"><path d="M191 340h18l-3 12h-12z"/><path d="M251 340h18l-3 12h-12z"/><path d="M311 340h18l-3 12h-12z"/><path d="M371 340h18l-3 12h-12z"/></g>
+
+      <!-- ===== pump stand ===== -->
+      <rect x="528" y="360" width="6" height="238" class="metal"/><rect x="696" y="360" width="6" height="238" class="metal"/>
+      <rect x="520" y="250" width="190" height="110" rx="4" class="acr"/>
+      <!-- bottles -->
+      <g>
+        <rect x="545" y="470" width="70" height="128" rx="10" class="bottle"/>
+        <rect x="547" y="505" width="66" height="91" rx="8" fill="var(--acid)" opacity=".16"/>
+        <rect x="568" y="455" width="24" height="17" class="bottle"/>
+        <rect x="565" y="446" width="30" height="12" rx="2" fill="var(--acid)" stroke="var(--ink)"/>
+        <rect x="552" y="520" width="56" height="36" rx="3" fill="var(--acid)"/>
+        <text x="580" y="536" class="t-w" text-anchor="middle">ACID</text><text x="580" y="549" class="t-wl" text-anchor="middle">→ P-201</text>
+      </g>
+      <g>
+        <rect x="625" y="470" width="70" height="128" rx="10" class="bottle"/>
+        <rect x="627" y="505" width="66" height="91" rx="8" fill="var(--base)" opacity=".16"/>
+        <rect x="648" y="455" width="24" height="17" class="bottle"/>
+        <rect x="645" y="446" width="30" height="12" rx="2" fill="var(--base)" stroke="var(--ink)"/>
+        <rect x="632" y="520" width="56" height="36" rx="3" fill="var(--base)"/>
+        <text x="660" y="536" class="t-w" text-anchor="middle">BASE</text><text x="660" y="549" class="t-wl" text-anchor="middle">→ P-202</text>
+      </g>
+      <!-- tubes -->
+      <path class="tA" d="M580 446C580 400 565 380 565 334"/>
+      <path class="tB" d="M660 446C660 400 645 380 645 334"/>
+      <path class="tA" d="M587 276V242Q587 230 599 230H838Q850 230 850 242V386"/>
+      <path class="tB" d="M667 276V257Q667 245 679 245H818Q830 245 830 257V386"/>
+      <ellipse cx="850" cy="394" rx="3" ry="4" fill="var(--tube-acid)"/><ellipse cx="830" cy="394" rx="3" ry="4" fill="var(--tube-base)"/>
+      <rect x="760" y="224" width="26" height="12" rx="6" fill="#EDEFF1" stroke="var(--ink)"/>
+      <rect x="728" y="239" width="26" height="12" rx="6" fill="#EDEFF1" stroke="var(--ink)"/>
+      <!-- pumps -->
+      <g>
+        <rect x="550" y="276" width="50" height="58" rx="6" class="dark"/>
+        <circle cx="575" cy="302" r="19" fill="var(--glass)" stroke="#9AA6B2" stroke-width="1.5"/>
+        <circle cx="575" cy="302" r="6" class="metal"/>
+        <g fill="#E5E9ED"><circle cx="575" cy="290" r="3.5"/><circle cx="585" cy="308" r="3.5"/><circle cx="565" cy="308" r="3.5"/></g>
+        <text x="575" y="349" class="t-m" text-anchor="middle">P-201</text>
+      </g>
+      <g>
+        <rect x="630" y="276" width="50" height="58" rx="6" class="dark"/>
+        <circle cx="655" cy="302" r="19" fill="var(--glass)" stroke="#9AA6B2" stroke-width="1.5"/>
+        <circle cx="655" cy="302" r="6" class="metal"/>
+        <g fill="#E5E9ED"><circle cx="655" cy="290" r="3.5"/><circle cx="665" cy="308" r="3.5"/><circle cx="645" cy="308" r="3.5"/></g>
+        <text x="655" y="349" class="t-m" text-anchor="middle">P-202</text>
+      </g>
+
+      <!-- ===== tank side ===== -->
+      <rect x="760" y="582" width="360" height="16" rx="2" class="tray"/>
+      <rect x="790" y="360" width="280" height="222" rx="3" class="tank"/>
+      <rect x="792" y="405" width="276" height="175" class="h2o"/>
+      <path d="M792 405H1068" stroke="#FFFFFF" stroke-width="2" opacity=".7"/>
+      <text x="1060" y="572" class="t-m" text-anchor="end">T-100</text>
+      <!-- stand -->
+      <rect x="1040" y="568" width="76" height="14" rx="2" class="metald"/>
+      <rect x="1094" y="150" width="8" height="420" class="metal"/>
+      <rect x="905" y="246" width="193" height="6" class="metal"/>
+      <rect x="1086" y="240" width="24" height="18" rx="3" class="metald"/>
+      <!-- pH probe -->
+      <rect x="913" y="212" width="14" height="220" rx="4" class="dark"/>
+      <rect x="915" y="430" width="10" height="34" fill="var(--glass)" stroke="var(--ink)" stroke-width=".8"/>
+      <circle cx="920" cy="468" r="7" fill="var(--glass)" stroke="var(--ink)" stroke-width=".8"/>
+      <rect x="906" y="240" width="28" height="18" rx="3" class="metald"/>
+      <text x="934" y="300" class="t-m">AIT-101</text>
+      <!-- turbidity -->
+      <rect x="974" y="238" width="8" height="152" class="dark"/>
+      <rect x="964" y="388" width="28" height="78" rx="5" class="dark"/>
+      <rect x="968" y="438" width="20" height="24" fill="var(--glass)" stroke="#9AA6B2"/>
+      <rect x="964" y="240" width="28" height="18" rx="3" class="metald"/>
+      <text x="998" y="420" class="t-m">AIT-102</text>
+      <!-- aerator pump + bubbles -->
+      <rect x="800" y="540" width="40" height="36" rx="8" class="dark"/>
+      <rect x="840" y="548" width="14" height="8" class="dark"/>
+      <g fill="#FFFFFF" fill-opacity=".75" stroke="var(--water)" stroke-width="1"><circle cx="868" cy="534" r="4"/><circle cx="884" cy="510" r="3"/><circle cx="876" cy="486" r="5"/><circle cx="894" cy="462" r="3"/><circle cx="884" cy="436" r="4"/><circle cx="900" cy="418" r="2.5"/></g>
+
+      <!-- callouts -->
+      <g class="co"><circle cx="300" cy="138" r="12"/><text x="300" y="138">1</text></g>
+      <g class="co"><circle cx="448" cy="110" r="12"/><text x="448" y="110">2</text></g>
+      <g class="co"><circle cx="94" cy="232" r="12"/><text x="94" y="232">3</text></g>
+      <g class="co"><circle cx="350" cy="402" r="12"/><text x="350" y="402">4</text></g>
+      <g class="co"><circle cx="700" cy="78" r="12"/><text x="700" y="78">5</text></g>
+      <g class="co"><circle cx="615" cy="263" r="12"/><text x="615" y="263">6</text></g>
+      <g class="co"><circle cx="726" cy="525" r="12"/><text x="726" y="525">7</text></g>
+      <g class="co"><circle cx="757" cy="204" r="12"/><text x="757" y="204">8</text></g>
+      <g class="co"><circle cx="1130" cy="200" r="12"/><text x="1130" y="200">9</text></g>
+      <g class="co"><circle cx="1142" cy="470" r="12"/><text x="1142" y="470">10</text></g>
+      <g class="co"><circle cx="874" cy="562" r="12"/><text x="874" y="562">11</text></g>
+      <g class="co"><circle cx="600" cy="642" r="12"/><text x="600" y="642">12</text></g>
+    </svg>
+    <ol class="keys">
+      <li><b>1</b><span><strong>Control box</strong> with a clear lid: ESP32, relays, MOSFET and buck converter on show</span></li>
+      <li><b>2</b><span><strong>Emergency stop</strong>: cuts 12 V to every pump at once</span></li>
+      <li><b>3</b><span><strong>Power inlet</strong>: on/off switch, 3 A fuse, DC jack</span></li>
+      <li><b>4</b><span><strong>Cable glands</strong> on the bottom, cables dip down first (drip loop)</span></li>
+      <li><b>5</b><span><strong>Sensor cables</strong> in spiral wrap, routed high and clear of the water</span></li>
+      <li><b>6</b><span><strong>Dosing pumps</strong> P-201 acid and P-202 base on an acrylic plate</span></li>
+      <li><b>7</b><span><strong>Chemical bottles</strong> with colour labels that match the pumps</span></li>
+      <li><b>8</b><span><strong>Check valves</strong> stop the tubes dripping between pulses</span></li>
+      <li><b>9</b><span><strong>Lab stand</strong> holds both probes at a fixed depth</span></li>
+      <li><b>10</b><span><strong>Tank T-100</strong> sitting in a spill tray</span></li>
+      <li><b>11</b><span><strong>Aerator pump B-301</strong> mixes the tank after each dose</span></li>
+      <li><b>12</b><span><strong>Base board</strong>, 60 × 40 cm, so the whole rig moves as one piece</span></li>
+    </ol>
+  </div>
+
+  <div class="grid2">
+    <!-- ================= TOP VIEW ================= -->
+    <div class="sheet sub">
+      <div class="cap"><h2>Top view</h2><span class="tag">Layout on the base board</span></div>
+      <svg viewBox="0 0 600 460" role="img" aria-label="Top view layout: control box at the back left, pumps and bottles at the back middle, tank in a spill tray on the right, and free space at the front left for a phone showing the Blynk dashboard.">
+        <text x="300" y="38" class="t-m" text-anchor="middle" fill="var(--muted)">BACK</text>
+        <rect x="60" y="50" width="480" height="320" rx="4" class="board"/>
+        <!-- dims -->
+        <path class="dim" d="M60 392H540M60 386V398M540 386V398"/><text x="300" y="410" class="t-s" text-anchor="middle">60 cm</text>
+        <path class="dim" d="M40 50V370M34 50H46M34 370H46"/><text x="30" y="214" class="t-s" text-anchor="middle" transform="rotate(-90 30 210)">40 cm</text>
+        <!-- back panel + box -->
+        <rect x="72" y="58" width="180" height="8" class="acr"/>
+        <rect x="80" y="66" width="164" height="56" rx="4" class="abs"/>
+        <circle cx="220" cy="94" r="11" fill="#D32F2F" stroke="#F2C230" stroke-width="4"/>
+        <text x="146" y="98" class="t-l" text-anchor="middle">Control box</text>
+        <!-- cables -->
+        <path class="cable" stroke-width="5" d="M244 80H258V60H452V246"/>
+        <path class="spiral" stroke-width="5" d="M244 80H258V60H452V246"/>
+        <path class="cable" stroke-width="3.5" d="M244 106H280"/>
+        <path class="cable" stroke-width="3.5" d="M162 122V170H392V330H418"/>
+        <!-- pump plate, pumps, bottles -->
+        <rect x="270" y="70" width="124" height="6" class="acr"/>
+        <rect x="280" y="76" width="44" height="18" rx="3" class="dark"/>
+        <rect x="340" y="76" width="44" height="18" rx="3" class="dark"/>
+        <circle cx="302" cy="130" r="22" class="bottle"/><circle cx="302" cy="130" r="10" fill="var(--acid)"/>
+        <circle cx="362" cy="130" r="22" class="bottle"/><circle cx="362" cy="130" r="10" fill="var(--base)"/>
+        <path class="tA" stroke-width="3" d="M324 86Q402 88 432 182"/>
+        <path class="tB" stroke-width="3" d="M384 90Q420 96 444 190"/>
+        <text x="332" y="190" class="t-l" text-anchor="middle">Pumps &amp; bottles</text>
+        <!-- tray + tank -->
+        <rect x="400" y="150" width="128" height="210" rx="3" class="tray"/>
+        <rect x="412" y="170" width="100" height="180" class="tank"/>
+        <rect x="414" y="172" width="96" height="176" class="h2o"/>
+        <rect x="514" y="232" width="12" height="40" class="metald"/>
+        <circle cx="520" cy="252" r="5" class="metal"/>
+        <path d="M520 252H446" stroke="var(--metal)" stroke-width="4"/>
+        <circle cx="452" cy="252" r="6" class="dark"/>
+        <circle cx="482" cy="252" r="8" class="dark"/>
+        <rect x="418" y="320" width="22" height="20" rx="4" class="dark"/>
+        <text x="462" y="300" class="t-m" text-anchor="middle">T-100</text>
+        <!-- phone area -->
+        <rect x="80" y="196" width="170" height="160" rx="8" fill="none" stroke="var(--muted)" stroke-dasharray="5 5"/>
+        <rect x="135" y="210" width="60" height="106" rx="10" fill="#1A1F25"/>
+        <rect x="140" y="218" width="50" height="90" rx="4" fill="#0E3A66"/>
+        <text x="165" y="250" font-family="JetBrains Mono,monospace" font-size="9" fill="#9FC6F0" text-anchor="middle">pH</text>
+        <text x="165" y="270" font-family="JetBrains Mono,monospace" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">7.02</text>
+        <rect x="148" y="282" width="34" height="5" rx="2" fill="#4CBB80"/>
+        <text x="165" y="338" class="t-s" text-anchor="middle">Phone on stand: live dashboard</text>
+        <!-- front -->
+        <path d="M300 444V424M294 430L300 422L306 430" stroke="var(--water)" stroke-width="2" fill="none"/>
+        <text x="300" y="456" class="t-m" text-anchor="middle" fill="var(--water)">FRONT · where judges stand</text>
+      </svg>
+    </div>
+
+    <!-- ================= INSIDE BOX ================= -->
+    <div class="sheet sub">
+      <div class="cap"><h2>Inside the control box</h2><span class="tag">Lid removed</span></div>
+      <svg viewBox="0 0 600 460" role="img" aria-label="Inside the control box: lever connectors and buck converter on the left, resistor dividers on a small board below them, ESP32 on a screw terminal board in the middle, relay module and MOSFET on the right, cable glands along the bottom wall.">
+        <text x="340" y="28" class="t-s" text-anchor="middle">≈ 200 × 150 mm waterproof box</text>
+        <rect x="110" y="40" width="460" height="360" rx="14" class="abs"/>
+        <rect x="124" y="54" width="432" height="332" rx="8" class="absin"/>
+        <!-- side ports -->
+        <rect x="90" y="84" width="20" height="30" rx="2" class="dark"/><rect x="94" y="90" width="12" height="9" fill="#FF5A5A"/>
+        <rect x="88" y="146" width="22" height="34" rx="4" class="dark"/>
+        <rect x="94" y="214" width="16" height="24" class="dark"/>
+        <text x="84" y="103" class="t-s" text-anchor="end">Switch</text>
+        <text x="84" y="167" class="t-s" text-anchor="end">Fuse 3 A</text>
+        <text x="84" y="230" class="t-s" text-anchor="end">12 V in</text>
+        <!-- power in -->
+        <path class="wr" d="M124 226H132V82H140"/>
+        <!-- wago -->
+        <rect x="140" y="70" width="80" height="24" rx="3" class="wago"/>
+        <g class="lever"><rect x="146" y="74" width="10" height="9"/><rect x="161" y="74" width="10" height="9"/><rect x="176" y="74" width="10" height="9"/><rect x="191" y="74" width="10" height="9"/><rect x="206" y="74" width="10" height="9"/></g>
+        <text x="180" y="108" class="t-s" text-anchor="middle">12 V bus</text>
+        <rect x="140" y="118" width="80" height="24" rx="3" class="wago"/>
+        <g class="lever"><rect x="146" y="122" width="10" height="9"/><rect x="161" y="122" width="10" height="9"/><rect x="176" y="122" width="10" height="9"/><rect x="191" y="122" width="10" height="9"/><rect x="206" y="122" width="10" height="9"/></g>
+        <text x="180" y="156" class="t-s" text-anchor="middle">GND bus</text>
+        <!-- LM2596 -->
+        <rect x="140" y="170" width="90" height="64" rx="3" class="pcbb"/>
+        <rect x="149" y="179" width="38" height="17" fill="#0B0D10"/><text x="168" y="192" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#FF5A5A" text-anchor="middle">5.00</text>
+        <rect x="196" y="179" width="24" height="12" fill="#2F6FD6"/><circle cx="208" cy="214" r="9" fill="#2A2F36"/>
+        <text x="165" y="226" class="t-w" text-anchor="middle">U1</text>
+        <!-- perfboard -->
+        <rect x="140" y="258" width="90" height="70" rx="3" class="perf"/>
+        <g fill="#E8D2A8" stroke="#7C5E1E" stroke-width=".8"><rect x="150" y="270" width="26" height="8" rx="4"/><rect x="150" y="290" width="26" height="8" rx="4"/><rect x="192" y="270" width="26" height="8" rx="4"/><rect x="192" y="290" width="26" height="8" rx="4"/></g>
+        <text x="185" y="320" class="t-w" text-anchor="middle">R1–R4</text>
+        <text x="185" y="344" class="t-s" text-anchor="middle">dividers</text>
+        <!-- ESP32 terminal board -->
+        <rect x="255" y="66" width="120" height="300" rx="4" class="pcbk"/>
+        <rect x="259" y="76" width="18" height="280" class="term"/><rect x="353" y="76" width="18" height="280" class="term"/>
+        <rect x="284" y="96" width="62" height="200" rx="3" fill="#14181D" stroke="#454B52"/>
+        <rect x="292" y="104" width="46" height="48" rx="2" class="metal"/>
+        <text x="315" y="200" class="t-w" text-anchor="middle">ESP32</text>
+        <rect x="303" y="284" width="24" height="12" class="metal"/>
+        <text x="315" y="320" class="t-wl" text-anchor="middle">38-pin</text>
+        <text x="315" y="333" class="t-wl" text-anchor="middle">terminal board</text>
+        <!-- relay -->
+        <rect x="400" y="66" width="140" height="120" rx="3" class="pcbb"/>
+        <g class="relay"><rect x="408" y="76" width="26" height="56" rx="2"/><rect x="441" y="76" width="26" height="56" rx="2"/><rect x="474" y="76" width="26" height="56" rx="2"/><rect x="507" y="76" width="26" height="56" rx="2"/></g>
+        <rect x="404" y="140" width="132" height="18" class="term"/>
+        <text x="470" y="176" class="t-w" text-anchor="middle">Relay module</text>
+        <!-- mosfet -->
+        <rect x="400" y="210" width="140" height="80" rx="3" class="pcbg"/>
+        <rect x="410" y="220" width="40" height="18" class="termb"/><rect x="490" y="220" width="40" height="18" class="termb"/>
+        <rect x="460" y="248" width="20" height="14" fill="#0B0D10"/>
+        <text x="470" y="280" class="t-w" text-anchor="middle">Q1 D4184</text>
+        <!-- e-stop on lid -->
+        <circle cx="470" cy="338" r="26" fill="none" stroke="#D32F2F" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="470" y="335" class="t-s" text-anchor="middle">E-stop</text><text x="470" y="348" class="t-s" text-anchor="middle">on lid</text>
+        <!-- short internal wires -->
+        <path class="wo" d="M230 190H259"/>
+        <path class="wb" d="M230 294H259"/>
+        <path class="wv" d="M371 120H400"/>
+        <path class="wv" d="M371 252H400"/>
+        <path class="wr" d="M220 78H240V60H392V100H400"/>
+        <!-- glands + external cables -->
+        <path class="wb" stroke-width="4" d="M180 400V330"/>
+        <path class="wk" d="M430 400V290"/>
+        <path class="wk" d="M510 400V306Q510 300 516 300H548V156H536"/>
+        <g fill="#7E8A94" stroke="var(--ink)" stroke-width="1"><rect x="168" y="400" width="24" height="12" rx="2"/><rect x="288" y="400" width="24" height="12" rx="2"/><rect x="418" y="400" width="24" height="12" rx="2"/><rect x="498" y="400" width="24" height="12" rx="2"/></g>
+        <text x="180" y="432" class="t-s" text-anchor="middle">sensors</text>
+        <text x="300" y="432" class="t-s" text-anchor="middle">USB / spare</text>
+        <text x="430" y="432" class="t-s" text-anchor="middle">aerator</text>
+        <text x="510" y="432" class="t-s" text-anchor="middle">pumps</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="notes">
+    <h2>Build tips</h2>
+    <ul>
+      <li>Fix the control box to the back panel so its bottom sits higher than the tank's water line.</li>
+      <li>Bring every cable out through the bottom glands and let it dip before it rises to the tank. Water then drips off instead of running into the box.</li>
+      <li>Keep acid on the left and base on the right everywhere: bottles, pumps, tube colours and labels.</li>
+      <li>Fit the check valves near the tank end of the dosing tubes.</li>
+      <li>Set both probe tips at the same depth, below the water line but clear of the aerator's bubbles.</li>
+      <li>Leave the front-left corner free for a phone stand showing the live AquaSync dashboard during the demo.</li>
+      <li>Wire the E-stop in the 12 V line that feeds relay COM and MOSFET VIN+. The ESP32 stays powered, so it can log that the stop was pressed.</li>
+      <li>Label everything with the tags from the wiring diagram: P-201, P-202, B-301, AIT-101, AIT-102, T-100.</li>
+    </ul>
+  </div>
+</div>
