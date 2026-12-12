@@ -1,6 +1,6 @@
 /*
   ============================================================
-   AquaSync AI  -  ESP32 firmware v2.1  (own web dashboard, no Blynk)
+   AquaSync AI  -  ESP32 firmware v2.2  (own web dashboard, no Blynk)
    Group 4: Muhammad Akmal Fahmi Bin Mohd Fairus, Muhammad Ikhwan Bin Azhar (IIUM)
   ============================================================
    What changed from v1:
@@ -13,6 +13,9 @@
      - NEW v2.1: phone alarm push via the free ntfy app (only when joined
        to a hotspot with internet, and only if NTFY_TOPIC is filled in).
      - NEW v2.1: dashboard keeps 24 h history, alarm log and CSV export.
+     - NEW v2.2: TEST MODE (simulated pH + turbidity, REAL pumps/aerator)
+       for demos when a sensor is not ready, and pH CALIBRATION from the
+       dashboard (capture 6.86 / 4.01 buffers, saved in flash, no reflash).
      - pH limits and the learned AI gain are saved in flash (kept after power off).
 
    Control logic is the same as v1:
@@ -64,6 +67,7 @@ const int PIN_AER  = 13;   // D13: MOSFET SIG -> aerator
 const bool RELAY_ACTIVE_LOW = true;   // blue relay boards: ON when IN is LOW
 float PH_MV_AT_686 = 1650.0;          // reading in pH 6.86 buffer
 float PH_MV_AT_401 = 1880.0;          // reading in pH 4.00/4.01 buffer
+// (Calibrating from the dashboard overrides these two and saves to flash.)
 float TURB_MV_CLEAR = 2800.0;         // probe in clean water
 float TURB_MV_DIRTY = 1000.0;         // probe in very cloudy water
 const float PUMP_ML_PER_S = 1.5;      // measured pump flow
@@ -101,6 +105,18 @@ unsigned long hourStartMs = 0;
 float phNow = 7.0;  bool phReady = false;
 float turbLoadPct = 0;
 int   phMv = 0, turbMv = 0, aerPwm = 0;
+
+// ---------- test mode: simulated tank, REAL pumps + aerator ----------
+const bool  TEST_MODE_AT_BOOT = false;   // true = start in test mode
+const float SIM_PH_PER_S      = 0.20;    // simulated pH change per second of pumping
+bool  testMode = TEST_MODE_AT_BOOT;
+float simPh = 7.1, simTurb = 20, simTurbTarget = 20;
+bool  simBaseEmpty = false;
+unsigned long lastSimMs = 0;
+
+// ---------- calibration helper: last 5 s of pH millivolts ----------
+float mvWin[25]; int mvWinN = 0, mvWinI = 0;
+float calDef686 = 1650, calDef401 = 1880;   // values from this file, kept for 'reset'
 bool  sensorFault = false, turbFault = false;
 
 unsigned long lastControlMs = 0, lastTelemetryMs = 0, lastHistMs = 0, lastStaTry = 0;
@@ -234,7 +250,12 @@ footer{padding:6px 22px 22px;color:var(--mut);font-size:12px;text-align:center}
  <section class="card c8"><p class="lab mono">Alarm history</p><div id="alist" class="alist mono"></div></section>
  <section class="card c4"><p class="lab mono">Demo scenarios</p>
   <p class="note" id="scNote">Trigger a real-world problem and watch the controller react and alert your phone.</p>
+  <div class="ctrls"><button class="small" id="testBtn">Test mode: OFF</button></div>
   <div class="ctrls"><button class="small" data-sc="spill">Strong acid spill</button><button class="small" data-sc="empty">Base tank runs empty</button><button class="small" data-sc="probe">pH probe failure</button><button class="small" data-sc="refill">Refill tank &amp; reset</button></div></section>
+ <section class="card c12"><p class="lab mono">pH sensor &amp; calibration</p>
+  <div class="stats mono"><div class="stat"><span class="lab">Probe signal</span><b id="cMv">--</b></div><div class="stat"><span class="lab">Stability (5 s)</span><b id="cStab">--</b></div><div class="stat"><span class="lab">pH 6.86 point</span><b id="c7">--</b></div><div class="stat"><span class="lab">pH 4.01 point</span><b id="c4">--</b></div><div class="stat"><span class="lab">Buffer gap</span><b id="cGap">--</b></div></div>
+  <div class="row"><button class="small" data-cal="7">Capture pH 6.86</button><button class="small" data-cal="4">Capture pH 4.01</button><button class="small" data-cal="9">Check with pH 9.18</button><button class="small" data-cal="reset">Reset to code values</button></div>
+  <p class="note" id="calNote">Put the probe in the buffer, wait until Stability says STABLE, then press Capture. Rinse with distilled water between buffers. A healthy probe gives a buffer gap of 100–700 mV. Results appear in the event log and are saved on the ESP32.</p></section>
 </main>
 <footer class="mono">AquaSync AI · ESP32 controller · AIMS 2026 · Group 4 · alarms can reach your phone via ntfy</footer>
 <script>
@@ -320,13 +341,22 @@ function sample(s,t){return {t,ph:s.sensorFault?null:+s.ph.toFixed(2),turb:s.tur
 // ---------- transport ----------
 async function api(path){if(mode==='demo'){if(path.startsWith('/api/state'))return SIM.cur;if(path.startsWith('/api/log'))return SIM.log(+(new URLSearchParams(path.split('?')[1]).get('since')||0));if(path.startsWith('/api/history'))return {ph:[]};if(path.startsWith('/api/cmd')){SIM.cmd(path.split('?')[1]||'');return SIM.cur}}
  const r=await fetch(path,{cache:'no-store'});if(!r.ok)throw new Error(r.status);return r.json()}
+const BANNER_DEMO=$('banner').textContent;
 function setConn(m){const c=$('conn');c.className='pill '+(m==='live'?'live':m==='demo'?'demo':'off');$('connT').textContent=m==='live'?'LIVE · ESP32':m==='demo'?'DEMO':'OFFLINE';$('banner').style.display=m==='demo'?'block':'none';
  $('hsrc').textContent=m==='demo'?'· simulated':m==='live'?'· saved on this device':'';
- document.querySelectorAll('[data-sc]').forEach(b=>b.disabled=m!=='demo');$('scNote').textContent=m==='demo'?'Trigger a real-world problem and watch the controller react and alert your phone.':'Scenarios run only in demo mode. The real controller raises these alarms by itself.'}
+ liveCtl()}
+function liveCtl(){const m=mode,t=!!(S&&S.test);
+ document.querySelectorAll('[data-sc]').forEach(b=>b.disabled=m==='demo'?false:!(m==='live'&&t&&b.dataset.sc!=='probe'));
+ $('testBtn').disabled=m!=='live';$('testBtn').textContent=m!=='live'?'Test mode (on the ESP32 only)':t?'Test mode: ON · tap to use real sensors':'Test mode: OFF · tap to simulate pH';$('testBtn').classList.toggle('sel',t);
+ $('scNote').textContent=m==='demo'?'Trigger a real-world problem and watch the controller react and alert your phone.':t?'TEST MODE: pH and turbidity are simulated, the pumps and aerator are real. Trigger a scenario and watch the real hardware respond.':'Turn on Test mode to run these scenarios on the real pumps and aerator with a simulated pH (useful if a sensor is not ready).';
+ if(m==='live'){$('banner').style.display=t?'block':'none';$('banner').textContent='TEST MODE · simulated pH and turbidity · real pumps and aerator';$('connT').textContent=t?'LIVE · TEST MODE':'LIVE · ESP32'}else if(m==='demo'){$('banner').textContent=BANNER_DEMO}
+ const calOk=m==='live'&&!t;document.querySelectorAll('[data-cal]').forEach(b=>b.disabled=!calOk);
+ if(S&&m==='live'){const st=S.mvSpan;$('cMv').textContent=(S.mvAvg??'--')+' mV';$('cStab').textContent=(S.mvN<25)?'collecting':st<=8?'STABLE':'settling ('+st+' mV)';$('cStab').style.color=(S.mvN>=25&&st<=8)?'var(--mint)':'var(--amb)';$('c7').textContent=(S.cal686??'--')+' mV';$('c4').textContent=(S.cal401??'--')+' mV';const g=Math.abs((S.cal401||0)-(S.cal686||0));$('cGap').textContent=g+' mV';$('cGap').style.color=(g>=100&&g<=700)?'var(--mint)':'var(--amb)'}
+ else if(m==='demo'){['cMv','cStab','c7','c4','cGap'].forEach(i=>$(i).textContent='--');$('calNote').textContent='Calibration works on the real controller: join the AquaSync-AI Wi-Fi and open 192.168.4.1. Put the probe in each buffer, wait for STABLE, then press Capture.'}}
 function startDemo(){mode='demo';buildDemo();SIM.cur=SIM.step(0);setInterval(()=>{SIM.cur=SIM.step(200)},200);setConn('demo');renderAlarms();drawH()}
 async function poll(){try{const s=await api('/api/state');fails=0;
  if(mode==='connecting'){mode='live';H=LS.get('aqs_hist',[]).filter(x=>Date.now()-x.t<KEEP_MS);ALM=LS.get('aqs_alm',[]).filter(x=>Date.now()-x.t<KEEP_MS);try{const h=await api('/api/history');hist=(h.ph||[]).map(v=>({ph:v}))}catch(e){}}
- setConn(mode);S=s;if(mode==='live')boot=Date.now()-s.uptime*1000;render(s);hist.push({ph:s.sensorFault?null:s.ph});if(hist.length>300)hist.shift();draw();
+ setConn(mode);S=s;if(mode==='live')boot=Date.now()-s.uptime*1000;render(s);liveCtl();hist.push({ph:s.sensorFault?null:s.ph});if(hist.length>300)hist.shift();draw();
  const now=Date.now();DET.check(s,now);
  if(now-lastSample>=SAMPLE_MS){lastSample=now;H.push(sample(s,now));while(H.length&&now-H[0].t>KEEP_MS)H.shift();if(mode==='live'){LS.set('aqs_hist',H);LS.set('aqs_alm',ALM.slice(-300))}drawH()}
  renderAlarms();if(s.logId>logId)loadLog()}
@@ -400,7 +430,12 @@ $('topicNew').onclick=()=>{topic='aquasync-'+Math.random().toString(36).slice(2,
 $('pushOn').onchange=e=>{pushOn=e.target.checked;LS.set('aqs_push',pushOn);$('pushStat').textContent=pushOn?'Phone alerts on. Alarms will be sent to ntfy.sh/'+topic+'.':'Phone alerts off.'};
 $('pushTest').onclick=async()=>{const was=pushOn;pushOn=true;const ok=await pushPhone('AquaSync test alert','If you can read this, alarms will reach your phone. pH now '+(S?S.ph.toFixed(2):'--')+'.',3,['white_check_mark']);pushOn=was;if(ok)$('pushStat').textContent='Test sent to ntfy.sh/'+topic+' at '+fmtT(Date.now())+'. Check your phone.'};
 $('notifOn').onclick=async()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(!('Notification' in window)){$('pushStat').textContent='This browser cannot show notifications. Use the ntfy app instead.';return}const p=await Notification.requestPermission();$('pushStat').textContent=p==='granted'?'This screen will show alarm pop-ups and beep.':'Pop-ups were not allowed on this screen.'};
-document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{if(mode!=='demo')return;const k=b.dataset.sc;SIM.hold();const MSG={spill:['AquaSync ALARM (demo)','Strong acid spill detected: tank pH 2.3. Dosing base now.',5],empty:['AquaSync ALARM (demo)','Acidic batch arrived and base tank looks empty. Watching the pH response.',5],probe:['AquaSync ALARM (demo)','pH probe signal lost: dosing blocked.',5]};if(MSG[k]){if(!pushOn)$('pushStat').textContent='Phone alerts are OFF on this browser. Tick "Send alarms to my phone" first.';else pushPhone(MSG[k][0],MSG[k][1]+' · '+fmtT(Date.now()),MSG[k][2],['rotating_light']);beep()}
+$('testBtn').onclick=()=>{if(mode==='live')cmd('test='+(S&&S.test?0:1))};
+document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{if(mode==='live')cmd('cal='+b.dataset.cal)});
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc;
+ if(mode==='live'){const map={spill:'acid',empty:'empty',refill:'refill'};if(!(S&&S.test)||!map[k])return;
+  if(pushOn&&k!=='refill')pushPhone('AquaSync ALARM (test mode)',(k==='spill'?'Acidic batch arrived: pH 4.2. Dosing base now.':'Acidic batch arrived and base tank looks empty. Watching the pH response.')+' · '+fmtT(Date.now()),5,['rotating_light']);cmd('sim='+map[k]);return}
+ if(mode!=='demo')return;SIM.hold();const MSG={spill:['AquaSync ALARM (demo)','Strong acid spill detected: tank pH 2.3. Dosing base now.',5],empty:['AquaSync ALARM (demo)','Acidic batch arrived and base tank looks empty. Watching the pH response.',5],probe:['AquaSync ALARM (demo)','pH probe signal lost: dosing blocked.',5]};if(MSG[k]){if(!pushOn)$('pushStat').textContent='Phone alerts are OFF on this browser. Tick "Send alarms to my phone" first.';else pushPhone(MSG[k][0],MSG[k][1]+' · '+fmtT(Date.now()),MSG[k][2],['rotating_light']);beep()}
  if(k==='spill')SIM.ev.spill();if(k==='empty')SIM.ev.empty();if(k==='probe')SIM.ev.probe(45e3);if(k==='refill'){SIM.ev.refill();SIM.ev.probeOff()}setTimeout(loadLog,250)});
 
 // ---------- controls ----------
@@ -514,19 +549,50 @@ void saveSettings() {
 }
 
 // ============================================================
+//  Test mode + calibration helpers
+// ============================================================
+void simStep() {
+  unsigned long now = millis();
+  float dt = lastSimMs ? (now - lastSimMs) / 1000.0 : 0.2; lastSimMs = now;
+  if (activePump == PUMP_BASE && !simBaseEmpty) simPh += SIM_PH_PER_S * dt;
+  if (activePump == PUMP_ACID)                   simPh -= SIM_PH_PER_S * dt;
+  simPh += (7.15 - simPh) * 0.0005 * dt;         // tank drifts very slowly on its own
+  simPh = constrain(simPh, 1.0, 13.0);
+  simTurb += (simTurbTarget - simTurb) * 0.15 * dt;
+  simTurbTarget += (20 - simTurbTarget) * 0.012 * dt;   // aeration slowly clears the water
+}
+
+float mvWindow(float &span) {
+  if (!mvWinN) { span = 9999; return 0; }
+  float lo = 1e9, hi = -1e9, s = 0;
+  for (int i = 0; i < mvWinN; i++) { s += mvWin[i]; if (mvWin[i] < lo) lo = mvWin[i]; if (mvWin[i] > hi) hi = mvWin[i]; }
+  span = hi - lo; return s / mvWinN;
+}
+
+String calCheck() {
+  float d = fabs(PH_MV_AT_401 - PH_MV_AT_686);
+  if (d < 100) return " Difference " + String(d, 0) + " mV is small: capture the other buffer, or the probe may be dry/old (soak 1 h).";
+  if (d > 700) return " Difference " + String(d, 0) + " mV is unusually large: check the buffers.";
+  return " Difference " + String(d, 0) + " mV: looks good.";
+}
+
+// ============================================================
 //  Control loop (every 200 ms)
 // ============================================================
 void controlTick() {
   phMv = readMv(PIN_PH); turbMv = readMv(PIN_TURB);
+  mvWin[mvWinI] = phMv; mvWinI = (mvWinI + 1) % 25; if (mvWinN < 25) mvWinN++;
+  if (testMode) simStep();
 
-  float rawPh = 6.86 + (phMv - PH_MV_AT_686) * (6.86 - 4.01) / (PH_MV_AT_686 - PH_MV_AT_401);
+  float calD = PH_MV_AT_686 - PH_MV_AT_401; if (fabs(calD) < 20) calD = (calD >= 0) ? 20 : -20;
+  float rawPh = testMode ? simPh : 6.86 + (phMv - PH_MV_AT_686) * (6.86 - 4.01) / calD;
   rawPh = constrain(rawPh, 0.0, 14.0);
   if (!phReady) { phNow = rawPh; phReady = true; }
   phNow = 0.7 * phNow + 0.3 * rawPh;
 
-  turbLoadPct = constrain((TURB_MV_CLEAR - turbMv) * 100.0 / (TURB_MV_CLEAR - TURB_MV_DIRTY), 0.0, 100.0);
-  sensorFault = (phMv < 300 || phMv > 3100);
-  turbFault   = (turbMv < 300);                 // no turbidity signal: wiring or board power
+  turbLoadPct = testMode ? simTurb : constrain((TURB_MV_CLEAR - turbMv) * 100.0 / (TURB_MV_CLEAR - TURB_MV_DIRTY), 0.0, 100.0);
+  sensorFault = !testMode && (phMv < 300 || phMv > 3100);
+  turbFault   = !testMode && (turbMv < 300);    // no turbidity signal: wiring or board power
 
   if (millis() - hourStartMs >= 3600000UL) { hourStartMs = millis(); pumpSecondsThisHour = 0; }
 
@@ -615,6 +681,10 @@ String stateJson() {
   j += ",\"uptime\":" + String(millis() / 1000);
   j += ",\"logId\":" + String(logCounter);
   j += ",\"rssi\":" + String(WiFi.status() == WL_CONNECTED ? WiFi.RSSI() : 0);
+  float span; float avg = mvWindow(span);
+  j += ",\"test\":" + String(testMode ? "true" : "false");
+  j += ",\"mvAvg\":" + String(avg, 0) + ",\"mvSpan\":" + String(span > 9000 ? -1 : span, 0) + ",\"mvN\":" + String(mvWinN);
+  j += ",\"cal686\":" + String(PH_MV_AT_686, 0) + ",\"cal401\":" + String(PH_MV_AT_401, 0);
   j += "}";
   return j;
 }
@@ -682,6 +752,42 @@ void handleCmd() {
     }
   }
   if (server.hasArg("reset")) { acidMl = baseMl = 0; logMsg("Dose totals reset."); }
+  if (server.hasArg("test")) {
+    bool t = server.arg("test") == "1";
+    if (t != testMode) {
+      testMode = t; stopPump(); state = ST_IDLE; noResponseCount = 0; if (fault) clearFault();
+      simPh = 7.1; simTurb = simTurbTarget = 20; simBaseEmpty = false; phReady = false;
+      logMsg(t ? "TEST MODE ON: simulated pH and turbidity, real pumps and aerator." : "Test mode off: using the real sensors.");
+    }
+  }
+  if (server.hasArg("sim")) {
+    String s = server.arg("sim");
+    if (!testMode) logMsg("Scenario refused: turn test mode on first.");
+    else if (s == "acid")   { simPh = 4.2;  simTurbTarget = 78; logMsg("Test: acidic factory batch arrives (pH 4.20)."); }
+    else if (s == "alkali") { simPh = 10.0; simTurbTarget = 60; logMsg("Test: alkaline batch arrives (pH 10.00)."); }
+    else if (s == "empty")  { simBaseEmpty = true; if (simPh > 4.6) simPh = 4.6; simTurbTarget = 60; logMsg("Test: acidic batch arrives and the base tank is empty."); }
+    else if (s == "refill") { simBaseEmpty = false; if (fault) clearFault(); logMsg("Test: chemical tanks refilled."); }
+  }
+  if (server.hasArg("cal")) {
+    String c = server.arg("cal");
+    if (testMode) logMsg("Calibration refused: turn test mode off first.");
+    else if (c == "reset") {
+      PH_MV_AT_686 = calDef686; PH_MV_AT_401 = calDef401; prefs.remove("c686"); prefs.remove("c401"); phReady = false;
+      logMsg("pH calibration reset to the values in the code.");
+    } else {
+      float span; float m = mvWindow(span);
+      if (mvWinN < 25)               logMsg("Calibration: still collecting readings, wait 5 s.");
+      else if (span > 8)             logMsg("Calibration: reading not stable yet (moving " + String(span, 0) + " mV). Wait, then try again.");
+      else if (m < 300 || m > 3050)  logMsg("Calibration: signal at the limit (" + String(m, 0) + " mV). Check wiring, or turn the BNC-side knob.");
+      else if (c == "7") { PH_MV_AT_686 = m; prefs.putFloat("c686", m); phReady = false; logMsg("Captured pH 6.86 = " + String(m, 0) + " mV." + calCheck()); }
+      else if (c == "4") { PH_MV_AT_401 = m; prefs.putFloat("c401", m); phReady = false; logMsg("Captured pH 4.01 = " + String(m, 0) + " mV." + calCheck()); }
+      else if (c == "9") {
+        float d = PH_MV_AT_686 - PH_MV_AT_401; if (fabs(d) < 20) d = 20;
+        float ph = 6.86 + (m - PH_MV_AT_686) * (6.86 - 4.01) / d, e = ph - 9.18;
+        logMsg("Check: pH 9.18 buffer reads " + String(ph, 2) + " (error " + String(e, 2) + "). " + (fabs(e) <= 0.2 ? "PASS." : fabs(e) <= 0.5 ? "OK for the demo." : "FAIL: redo the calibration."));
+      }
+    }
+  }
   handleState();
 }
 
@@ -692,7 +798,7 @@ void handleCmd() {
 void queuePush(const String &title, const String &msg, int prio) {
   if (strlen(NTFY_TOPIC) == 0) return;
   if (pushPending && pushPrio > prio) return;      // keep the more urgent one
-  pushTitle = title; pushMsg = msg; pushPrio = prio; pushPending = true;
+  pushTitle = testMode ? title + " (test mode)" : title; pushMsg = msg; pushPrio = prio; pushPending = true;
 }
 
 void checkAlarms() {
@@ -743,6 +849,10 @@ void setup() {
   phLow  = prefs.getFloat("lo", 6.5);
   phHigh = prefs.getFloat("hi", 8.5);
   gain   = prefs.getFloat("gain", GAIN_START);
+  calDef686 = PH_MV_AT_686; calDef401 = PH_MV_AT_401;          // keep the code values for 'reset'
+  PH_MV_AT_686 = prefs.getFloat("c686", PH_MV_AT_686);         // dashboard calibration wins
+  PH_MV_AT_401 = prefs.getFloat("c401", PH_MV_AT_401);
+  if (testMode) logMsg("Started in TEST MODE (simulated pH).");
 
   logMsg("AquaSync AI v2 starting. Pumps off.");
 

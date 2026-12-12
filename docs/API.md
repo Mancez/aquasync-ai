@@ -55,6 +55,9 @@ Returns the full controller state. `Cache-Control: no-store`. Example (illustrat
 | `uptime` | int | Seconds since boot |
 | `logId` | int | ID of the newest log entry |
 | `rssi` | int | Hotspot signal strength (dBm), 0 if not joined |
+| `test` | bool | Test mode active (simulated pH and turbidity) |
+| `mvAvg`, `mvSpan`, `mvN` | int | pH probe signal: 5 s average (mV), spread (mV), samples collected (25 = full) |
+| `cal686`, `cal401` | int | Current calibration points (mV) |
 
 ## `GET /api/log?since=<id>`
 
@@ -90,6 +93,9 @@ Parameters can be combined in one request. Every accepted change is written to t
 | `aer` | `aer=70` | Manual aerator % | 0–100, used in manual mode |
 | `dose`, `s` | `dose=base&s=1.5` | One manual dose | Manual mode only, no e-stop, no pump running, 0.2–3 s, within hourly cap |
 | `reset` | `reset=1` | Zero the acid/base totals | |
+| `test` | `test=1` / `test=0` | Test mode on/off: simulated pH and turbidity, real pumps and aerator | Clears faults and resets the simulated tank |
+| `sim` | `sim=acid` | Test scenario: `acid` (pH 4.2), `alkali` (pH 10.0), `empty` (base tank empty), `refill` | Test mode only |
+| `cal` | `cal=7` | pH calibration: `7` capture 6.86 buffer, `4` capture 4.01 buffer, `9` check with 9.18, `reset` back to code values | Test mode off; reading must be stable (≤ 8 mV over 5 s); saved in flash |
 
 Returns the updated state JSON.
 

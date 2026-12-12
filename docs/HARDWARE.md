@@ -75,6 +75,27 @@ No extra libraries are needed.
 
 A healthy probe gives a difference of **100–700 mV** between the 6.86 and 4.01 buffers. The sketch warns you if it falls outside that range.
 
+### 4.1b Calibrating from the dashboard (no reflash)
+
+With firmware v2.2 you can calibrate from the dashboard's *pH sensor & calibration* card:
+
+1. Probe in **pH 6.86**: wait until *Stability* shows **STABLE**, press **Capture pH 6.86**.
+2. Rinse, probe in **pH 4.01**: wait for STABLE, press **Capture pH 4.01**.
+3. Optional: rinse, probe in **pH 9.18**, press **Check with pH 9.18** (PASS = within 0.2).
+
+The values are saved on the ESP32 and survive power cuts. **Reset to code values** restores the numbers in the firmware file.
+
+### 4.1c Sensor troubleshooting
+
+1. **Board check without probe:** short the BNC centre pin to its outer ring. Po should read about **2.5 V** (D35 ≈ 1.65 V after the divider). If not, turn the potentiometer nearest the BNC.
+2. **Wiring:** board on **5 V** with common GND; use **Po** (not Do/To) through the 10k/20k divider.
+3. **Probe:** soak at least 1 hour in KCl storage solution (or pH 4 buffer); never store in distilled water. No change between buffers = dead probe.
+4. **Noise when pumps run:** power from the supply, separate the probe cable from motor wires, check the flyback diodes.
+
+### 4.1d Test mode (demo backup)
+
+If the pH probe or turbidity sensor is not ready, tap **Test mode** on the dashboard. pH and turbidity are simulated on the ESP32, while the **real pumps, aerator, control logic and alarms** keep running. The dashboard shows *TEST MODE* and phone alerts are tagged "(test mode)". Use the scenario buttons (acid spill, empty base tank, refill) to show the controller reacting.
+
 ### 4.2 Turbidity
 
 With the main firmware running, read `turb mV` on the Serial Monitor:

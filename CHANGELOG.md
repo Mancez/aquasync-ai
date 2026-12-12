@@ -2,6 +2,13 @@
 
 All notable changes to AquaSync AI.
 
+## [2.2.0] - 2026-12
+
+### Added
+- **Test mode** (`/api/cmd?test=1`): pH and turbidity are simulated on the ESP32 while the pumps, aerator, control logic, dashboard and alarms run for real. Scenarios: acidic batch, alkaline batch, empty base tank, refill (`sim=acid|alkali|empty|refill`). Clearly labelled on the dashboard and in phone alerts.
+- **pH calibration from the dashboard** (`cal=7|4|9|reset`): capture the 6.86 and 4.01 buffers once the 5-second reading is stable, check with 9.18, saved in flash. No reflashing needed.
+- Dashboard *pH sensor & calibration* card: probe signal, 5 s stability, calibration points and buffer gap.
+
 ## [2.1.1] - 2026-12
 
 ### Added

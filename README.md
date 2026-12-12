@@ -119,6 +119,7 @@ Step-by-step flows, a worked example, fault handling and operator procedures: [d
 | **Layered safety** | Hardware e-stop, sensor validation, 3 s pulse cap, 90 s/h dose cap, no-response fault |
 | **Local dashboard** | Live pH, turbidity, pumps, trend chart, plain-language event log, manual control |
 | **24 h history** | pH and turbidity history chart, time-in-band and legal-compliance stats, alarm log, CSV export |
+| **Test mode + easy calibration** | Run the real pumps and aerator on a simulated pH when a sensor isn't ready; calibrate the pH probe from the dashboard, no reflashing |
 | **Phone alarms** | Faults, e-stop, probe loss and out-of-limit pH pushed to your phone with the free [ntfy](https://ntfy.sh) app |
 | **Works offline** | Own Wi-Fi network (`AquaSync-AI`). Optional join to a phone hotspot (`aquasync.local`) |
 | **Open API** | JSON over HTTP for logging or SCADA integration ([docs/API.md](docs/API.md)) |
