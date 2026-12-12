@@ -294,6 +294,7 @@ function makeDetector(onRaise){const act={};let legalSince=0;
 
 // ---------- notifications ----------
 let topic=LS.get('aqs_topic',null);if(!topic){topic='aquasync-'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);LS.set('aqs_topic',topic)}
+(()=>{try{const q=new URLSearchParams(location.search),tp=(q.get('topic')||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);if(tp.length>=6){topic=tp;LS.set('aqs_topic',tp)}if(q.get('alerts')==='1')LS.set('aqs_push',true)}catch(e){}})();
 let pushOn=LS.get('aqs_push',false),muted=false,lastPush={},audioCtx=null;
 function beep(){if(muted)return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=880;g.gain.value=0.05;o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+0.25)}catch(e){}}
 async function pushPhone(title,msg,prio,tags){if(!pushOn||!topic)return false;try{await fetch('https://ntfy.sh/',{method:'POST',body:JSON.stringify({topic,title,message:msg,priority:prio||4,tags:tags||['rotating_light'],click:location.href.split('#')[0]})});$('pushStat').textContent='Last alert sent '+fmtT(Date.now())+'.';return true}catch(e){$('pushStat').textContent='Could not reach ntfy.sh (no internet on this device?).';return false}}
@@ -393,13 +394,14 @@ $('clrH').onclick=()=>{if(mode==='demo'){buildDemo();SIM.cur=SIM.step(0);logId=0
 
 // ---------- phone alert settings ----------
 function showTopic(){$('topic').value=topic;$('topicLink').href='https://ntfy.sh/'+encodeURIComponent(topic);$('topicLink').textContent='ntfy.sh/'+topic;$('pushOn').checked=pushOn}
-showTopic();
+showTopic();$('pushStat').textContent=pushOn?'Phone alerts ON → ntfy.sh/'+topic:'Phone alerts are OFF on this browser.';
 $('topic').onchange=e=>{const v=e.target.value.trim().replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);if(v.length>=6){topic=v;LS.set('aqs_topic',topic)}showTopic()};
 $('topicNew').onclick=()=>{topic='aquasync-'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);LS.set('aqs_topic',topic);showTopic()};
 $('pushOn').onchange=e=>{pushOn=e.target.checked;LS.set('aqs_push',pushOn);$('pushStat').textContent=pushOn?'Phone alerts on. Alarms will be sent to ntfy.sh/'+topic+'.':'Phone alerts off.'};
 $('pushTest').onclick=async()=>{const was=pushOn;pushOn=true;const ok=await pushPhone('AquaSync test alert','If you can read this, alarms will reach your phone. pH now '+(S?S.ph.toFixed(2):'--')+'.',3,['white_check_mark']);pushOn=was;if(ok)$('pushStat').textContent='Test sent to ntfy.sh/'+topic+' at '+fmtT(Date.now())+'. Check your phone.'};
 $('notifOn').onclick=async()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(!('Notification' in window)){$('pushStat').textContent='This browser cannot show notifications. Use the ntfy app instead.';return}const p=await Notification.requestPermission();$('pushStat').textContent=p==='granted'?'This screen will show alarm pop-ups and beep.':'Pop-ups were not allowed on this screen.'};
-document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{if(mode!=='demo')return;const k=b.dataset.sc;SIM.hold();if(k==='spill')SIM.ev.spill();if(k==='empty')SIM.ev.empty();if(k==='probe')SIM.ev.probe(45e3);if(k==='refill'){SIM.ev.refill();SIM.ev.probeOff()}setTimeout(loadLog,250)});
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{if(mode!=='demo')return;const k=b.dataset.sc;SIM.hold();const MSG={spill:['AquaSync ALARM (demo)','Strong acid spill detected: tank pH 2.3. Dosing base now.',5],empty:['AquaSync ALARM (demo)','Acidic batch arrived and base tank looks empty. Watching the pH response.',5],probe:['AquaSync ALARM (demo)','pH probe signal lost: dosing blocked.',5]};if(MSG[k]){if(!pushOn)$('pushStat').textContent='Phone alerts are OFF on this browser. Tick "Send alarms to my phone" first.';else pushPhone(MSG[k][0],MSG[k][1]+' · '+fmtT(Date.now()),MSG[k][2],['rotating_light']);beep()}
+ if(k==='spill')SIM.ev.spill();if(k==='empty')SIM.ev.empty();if(k==='probe')SIM.ev.probe(45e3);if(k==='refill'){SIM.ev.refill();SIM.ev.probeOff()}setTimeout(loadLog,250)});
 
 // ---------- controls ----------
 async function cmd(q){try{const s=await api('/api/cmd?'+q);if(s&&s.ph!==undefined){S=s;render(s)}setTimeout(loadLog,150)}catch(e){alertBox('Command failed. Check the Wi-Fi connection.')}}
