@@ -2,6 +2,17 @@
 
 All notable changes to AquaSync AI.
 
+## [2.1.1] - 2026-12
+
+### Added
+- Dashboard link that switches phone alerts on automatically: `dashboard/?topic=<your-topic>&alerts=1`.
+- Demo scenarios now send an instant phone alert; the confirmed alarm follows 40–60 s later.
+- Phone alerts card shows whether alerts are on or off in the current browser.
+- Interactive 3D model (`model/`, three.js) and a Blender-rendered 3D explainer film (`media/AquaSync_AI_3D_How_It_Works.mp4`, scripts in `blender/`).
+
+### Changed
+- Poster legal pH limit corrected to 5.5–9.0 (Standard B), matching the website.
+
 ## [2.1.0] - 2026-12
 
 ### Added

@@ -94,6 +94,8 @@ In Manual mode, give five 3 s doses from one pump into a measuring cylinder (15 
 
 Anyone who knows the topic name can read the alerts, so use a long random name.
 
+Shortcut for the demo dashboard: open `https://mancez.github.io/aquasync-ai/dashboard/?topic=<your-topic>&alerts=1` on any device and phone alerts are switched on there with your topic.
+
 ## 5. First run checklist
 
 - [ ] Both relays click OFF at power-up (pumps must not run at boot)
