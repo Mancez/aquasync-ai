@@ -12,6 +12,7 @@
 
 [**Website**](https://Mancez.github.io/aquasync-ai/) ·
 [**Live dashboard demo**](https://Mancez.github.io/aquasync-ai/dashboard/) ·
+[**3D model**](https://Mancez.github.io/aquasync-ai/model/) ·
 [**Poster**](AquaSync_AI_Poster_A1.pdf) ·
 [**Cost model**](AquaSync_ROI_Model.xlsx) ·
 [**Concept video**](media/AquaSync_AI_Concept_Demo.mp4)
@@ -149,6 +150,8 @@ aquasync-ai/
 │   └── AquaSync_pH_Calibration/    Guided pH calibration sketch
 ├── dashboard/
 │   └── index.html                  Dashboard source (demo mode when not on the ESP32)
+├── model/                          Interactive 3D model (three.js) of how AquaSync works
+├── blender/                        Blender script that builds and renders the 3D explainer film
 ├── docs/
 │   ├── ARCHITECTURE.md             System, hardware, firmware and safety architecture
 │   ├── WORKFLOW.md                 Control, operator, commissioning and dev workflows

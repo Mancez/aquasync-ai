@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AquaSync AI · 3D Model</title>
+<style>
+:root{--bg:#071722;--line:rgba(127,179,196,.25);--ink:#EAF4F8;--mut:#86A6B4;--mint:#5FE0BC;--amb:#F2B45A;--red:#F0605A}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow:hidden}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+#c{position:fixed;inset:0}
+header{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:14px 20px;pointer-events:none;z-index:3}
+header>*{pointer-events:auto}
+.brand b{font-size:19px;letter-spacing:.5px}.brand b span{color:var(--mint)}.brand small{display:block;font-size:11px;letter-spacing:2px;color:var(--mut)}
+.links a{color:var(--ink);text-decoration:none;font-size:13px;border:1px solid var(--line);border-radius:99px;padding:7px 12px;margin-left:6px;background:rgba(7,23,34,.6)}
+.panel{position:fixed;background:rgba(9,30,42,.82);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(8px);z-index:3}
+#hud{top:70px;left:20px;padding:14px 16px;width:250px}
+.lab{font-size:10.5px;letter-spacing:2px;color:var(--mut);text-transform:uppercase}
+#ph{font-size:44px;font-weight:800;letter-spacing:-1px;line-height:1.05}
+.kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px;margin-top:10px}.kv span:nth-child(odd){color:var(--mut)}.kv span:nth-child(even){font-weight:700;text-align:right}
+.scale{position:relative;height:8px;border-radius:4px;margin-top:10px;background:linear-gradient(90deg,#E5484D,#F2994A 22%,#F2C94C 38%,#46E0B5 50%,#3BA3D9 66%,#5B5BD6 82%,#8E4EC6)}
+.needle{position:absolute;top:-5px;width:3px;height:18px;margin-left:-1.5px;background:#fff;border-radius:2px}
+#story{left:50%;transform:translateX(-50%);bottom:20px;width:min(860px,calc(100% - 40px));padding:14px 16px}
+#cap{font-size:18px;font-weight:700;min-height:26px}
+#capSub{font-size:13px;color:var(--mut);margin-top:4px;min-height:18px}
+.steps{display:flex;gap:6px;margin-top:12px}.steps div{flex:1;height:4px;border-radius:2px;background:rgba(127,179,196,.2)}.steps div.on{background:var(--mint)}
+.ctrl{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:rgba(127,179,196,.08);color:var(--ink);padding:8px 12px;font-weight:700;font-size:13px;min-height:38px}
+button:hover{border-color:var(--mint)}button.sel{background:var(--mint);color:#06283A;border-color:var(--mint)}
+input[type=range]{flex:1;accent-color:var(--mint);min-width:120px}
+.tag{padding:5px 9px;border-radius:7px;background:rgba(7,23,34,.85);border:1px solid var(--line);font-size:11.5px;color:var(--ink);white-space:nowrap;cursor:pointer;transition:opacity .3s}
+.tag b{color:var(--mint);font-weight:700}
+.screen{font:700 15px ui-monospace,monospace;color:#46E0B5;text-shadow:0 0 8px rgba(70,224,181,.7);pointer-events:none}
+#info{right:20px;top:70px;width:270px;padding:14px 16px;display:none}#info p{font-size:13px;line-height:1.5;color:#C8DCE4;margin:8px 0 0}
+#load{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:5;background:var(--bg);font-size:13px;letter-spacing:2px;color:var(--mut)}
+@media (max-width:760px){#hud{width:auto;right:20px;padding:10px 12px;top:62px}#ph{font-size:30px}.kv{display:none}#info{left:20px;right:20px;width:auto;top:auto;bottom:190px}#cap{font-size:15px}.links a:not(:first-child){display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/":"./vendor/addons/"}}</script>
+</head><body>
+<div id="load" class="mono">LOADING 3D MODEL…</div>
+<canvas id="c"></canvas>
+<header><div class="brand"><b>AQUASYNC <span>AI</span></b><small class="mono">HOW IT WORKS · 3D MODEL</small></div>
+ <div class="links"><a href="../">Website</a><a href="../dashboard/">Dashboard</a></div></header>
+<section id="hud" class="panel"><p class="lab mono" style="margin:0">Tank pH</p><div id="ph" class="mono">7.10</div><div class="scale"><div class="needle" id="needle"></div></div>
+ <div class="kv mono"><span>Turbidity</span><span id="tu">20%</span><span>Aerator</span><span id="aer">44%</span><span>Base pump</span><span id="pump">off</span><span>Controller</span><span id="st">watching</span></div></section>
+<section id="info" class="panel"><p class="lab mono" style="margin:0" id="infoT"></p><p id="infoB"></p><button style="margin-top:10px" id="infoX">Close</button></section>
+<section id="story" class="panel"><div id="cap">AquaSync AI watches the tank 24/7</div><div id="capSub" class="mono"></div>
+ <div class="steps" id="steps"><div></div><div></div><div></div><div></div><div></div></div>
+ <div class="ctrl"><button id="play" class="sel">Pause</button><button id="restart">Restart</button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline"><button id="labels" class="sel">Labels</button><button id="cine" class="sel">Auto camera</button></div></section>
+<script>window.AQS={"ph":[[0.32,-0.18,1.16],[0.3222,-0.1813,1.165],[0.324,-0.1829,1.1716],[0.3255,-0.1846,1.1793],[0.3267,-0.1865,1.1882],[0.3279,-0.1885,1.198],[0.3291,-0.1907,1.2086],[0.3305,-0.193,1.2197],[0.3322,-0.1954,1.2311],[0.3342,-0.198,1.2427],[0.3369,-0.2006,1.2544],[0.3402,-0.2034,1.2658],[0.3442,-0.2062,1.2769],[0.3492,-0.209,1.2874],[0.3552,-0.212,1.2972],[0.3624,-0.2149,1.306],[0.3709,-0.2179,1.3138],[0.3807,-0.2209,1.3202],[0.3921,-0.224,1.3252],[0.4052,-0.227,1.3285],[0.42,-0.23,1.33],[0.437,-0.2332,1.3297],[0.4564,-0.2367,1.328],[0.4779,-0.2406,1.3248],[0.5014,-0.2446,1.3205],[0.5265,-0.2489,1.315],[0.5531,-0.2533,1.3085],[0.5809,-0.2578,1.3012],[0.6097,-0.2623,1.293],[0.6393,-0.2668,1.2843],[0.6694,-0.2713,1.275],[0.6998,-0.2756,1.2653],[0.7303,-0.2797,1.2554],[0.7607,-0.2836,1.2452],[0.7907,-0.2872,1.2351],[0.8201,-0.2905,1.225],[0.8486,-0.2934,1.2151],[0.8761,-0.2958,1.2056],[0.9024,-0.2978,1.1964],[0.9271,-0.2992,1.1879],[0.95,-0.3,1.18],[0.972,-0.3001,1.1723],[0.9939,-0.2996,1.1643],[1.0156,-0.2985,1.1561],[1.0371,-0.2969,1.1476],[1.0584,-0.2948,1.139],[1.0793,-0.2922,1.1303],[1.0997,-0.2894,1.1215],[1.1198,-0.2862,1.1128],[1.1392,-0.2829,1.1041],[1.1581,-0.2794,1.0956],[1.1763,-0.2758,1.0873],[1.1938,-0.2722,1.0792],[1.2105,-0.2686,1.0714],[1.2264,-0.2651,1.064],[1.2413,-0.2618,1.057],[1.2553,-0.2587,1.0504],[1.2682,-0.2559,1.0444],[1.28,-0.2535,1.0389],[1.2906,-0.2515,1.0341],[1.3,-0.25,1.03],[1.3,-0.25,1.03]],"tu":[[0.46,-0.02,1.08],[0.4638,-0.0213,1.0853],[0.4676,-0.0226,1.0921],[0.4716,-0.024,1.1002],[0.4758,-0.0255,1.1094],[0.4802,-0.0271,1.1196],[0.4848,-0.0288,1.1305],[0.4899,-0.0306,1.142],[0.4953,-0.0326,1.1539],[0.5011,-0.0346,1.166],[0.5075,-0.0369,1.1781],[0.5144,-0.0393,1.1901],[0.5219,-0.0418,1.2017],[0.5301,-0.0446,1.2128],[0.539,-0.0475,1.2231],[0.5486,-0.0507,1.2326],[0.559,-0.0541,1.241],[0.5704,-0.0577,1.2481],[0.5826,-0.0615,1.2537],[0.5958,-0.0656,1.2578],[0.61,-0.07,1.26],[0.6256,-0.0748,1.2605],[0.6428,-0.0802,1.2595],[0.6614,-0.0861,1.2572],[0.6814,-0.0925,1.2537],[0.7024,-0.0992,1.2491],[0.7245,-0.1063,1.2435],[0.7473,-0.1136,1.237],[0.7709,-0.121,1.2298],[0.7949,-0.1286,1.222],[0.8194,-0.1363,1.2138],[0.844,-0.1439,1.2051],[0.8687,-0.1514,1.1962],[0.8933,-0.1587,1.1871],[0.9177,-0.1658,1.178],[0.9416,-0.1727,1.1691],[0.965,-0.1791,1.1603],[0.9877,-0.1852,1.1519],[1.0096,-0.1907,1.144],[1.0304,-0.1957,1.1366],[1.05,-0.2,1.13],[1.0691,-0.2038,1.1236],[1.0883,-0.2072,1.1171],[1.1076,-0.2102,1.1103],[1.1268,-0.2129,1.1034],[1.1459,-0.2152,1.0965],[1.1649,-0.2173,1.0895],[1.1836,-0.2191,1.0825],[1.202,-0.2206,1.0755],[1.22,-0.222,1.0686],[1.2375,-0.2231,1.0619],[1.2545,-0.2241,1.0553],[1.2708,-0.225,1.0489],[1.2864,-0.2257,1.0427],[1.3013,-0.2264,1.0369],[1.3153,-0.227,1.0313],[1.3284,-0.2275,1.0262],[1.3405,-0.2281,1.0214],[1.3515,-0.2287,1.0171],[1.3614,-0.2293,1.0133],[1.37,-0.23,1.01],[1.37,-0.23,1.01]],"nozB":[-0.08,-0.24,1.05],"waterTop":0.76,"streamTop":0.9899999999999999,"inX":-0.42,"Z0":0.08,"WL":0.66,"TX":0.0,"TY":0.0,"TW":1.2,"bubbles":[["bub0",0.1032,-0.0187,-0.0621,0.52,0.4016],["bub1",0.8005,0.0477,-0.0501,0.661,0.2767],["bub2",0.1062,-0.0514,0.0769,0.7487,0.8067],["bub3",0.1934,-0.0342,0.0229,0.7196,0.8546],["bub4",0.0867,0.0191,0.0309,0.6518,0.1778],["bub5",0.0893,0.0782,0.0658,0.6643,0.3002],["bub6",0.5724,0.0688,0.0626,0.6525,0.4139],["bub7",0.431,-0.061,-0.0351,0.7438,0.0432],["bub8",0.6264,-0.0395,0.0062,0.6414,0.3428],["bub9",0.1956,-0.0157,-0.0535,0.6898,0.2763],["bub10",0.7469,-0.0323,0.0105,0.7713,0.101],["bub11",0.2289,0.0477,0.0208,0.5712,0.3311],["bub12",0.459,-0.0823,0.0355,0.7688,0.9547],["bub13",0.9599,-0.0867,-0.038,0.7898,0.7752],["bub14",0.9433,0.0217,0.0572,0.588,0.1914],["bub15",0.1364,-0.0213,0.0831,0.5994,0.0094],["bub16",0.1696,0.0511,-0.0247,0.5871,0.0971],["bub17",0.424,-0.0526,-0.0793,0.5166,0.1687],["bub18",0.1496,-0.0826,-0.0017,0.5747,0.9976],["bub19",0.5292,0.0493,-0.0163,0.7963,0.4778],["bub20",0.4106,-0.0834,-0.0142,0.5746,0.8893],["bub21",0.4986,-0.0843,-0.0442,0.5727,0.2081],["bub22",0.8697,-0.0645,-0.0808,0.7784,0.5653],["bub23",0.403,0.0722,0.0277,0.7373,0.7447],["bub24",0.0929,-0.052,0.0673,0.7699,0.9246],["bub25",0.6569,0.0539,0.0256,0.7444,0.528],["bub26",0.686,-0.0417,0.0761,0.7869,0.0744],["bub27",0.9618,0.0303,-0.082,0.7697,0.1276],["bub28",0.6672,-0.0791,-0.0599,0.6906,0.5692],["bub29",0.9275,-0.0507,-0.0894,0.7767,0.0131],["bub30",0.1159,0.0558,0.0509,0.7634,0.5506],["bub31",0.2017,0.0309,-0.0305,0.7675,0.7736],["bub32",0.5264,-0.0852,-0.0838,0.6783,0.4888],["bub33",0.6081,-0.065,-0.0247,0.7303,0.523],["bub34",0.8377,0.059,-0.0747,0.663,0.3812],["bub35",0.3112,-0.0479,-0.0024,0.7899,0.0951],["bub36",0.621,0.0694,0.0022,0.6302,0.8578],["bub37",0.0669,0.0686,-0.0547,0.5907,0.8364],["bub38",0.7983,-0.0599,0.0674,0.5529,0.1493],["bub39",0.3386,0.0075,0.0727,0.7132,0.0056],["bub40",0.5449,-0.0024,0.0388,0.6453,0.0757],["bub41",0.8476,-0.0258,0.048,0.7957,0.6267],["bub42",0.6095,-0.0336,0.0743,0.6401,0.9114],["bub43",0.8675,0.0516,0.0203,0.6326,0.1407],["bub44",0.3622,0.0292,-0.066,0.5248,0.1439],["bub45",0.1777,0.0723,-0.023,0.6728,0.3504],["bub46",0.0935,-0.0175,0.0785,0.5539,0.6543],["bub47",0.3006,-0.0858,-0.0864,0.7848,0.8298],["bub48",0.8073,0.0816,-0.0615,0.6753,0.4952],["bub49",0.9379,0.0468,0.0843,0.535,0.6516],["bub50",0.7452,0.0212,0.0596,0.5909,0.9278],["bub51",0.599,0.0714,0.0366,0.5929,0.2304],["bub52",0.6268,0.0894,0.0718,0.6201,0.4007],["bub53",0.2838,-0.0159,-0.0876,0.5552,0.5402],["bub54",0.6148,-0.0244,0.0812,0.687,0.1561],["bub55",0.9738,0.0878,0.0756,0.6811,0.3122],["bub56",0.2579,-0.05,0.0771,0.7678,0.7779],["bub57",0.2383,-0.0361,0.0806,0.549,0.7904],["bub58",0.5471,0.0827,-0.0428,0.6573,0.1575],["bub59",0.0317,-0.033,-0.0681,0.5184,0.9925],["bub60",0.8902,0.0364,0.0416,0.6966,0.9526],["bub61",0.7194,0.0108,0.0349,0.7171,0.5524],["bub62",0.1542,0.062,-0.0028,0.5203,0.168],["bub63",0.2561,-0.0196,0.0328,0.7585,0.3284],["bub64",0.4231,-0.085,0.0678,0.5057,0.9601],["bub65",0.1567,0.0627,0.0582,0.5696,0.5535],["bub66",0.7185,-0.0567,0.0586,0.7989,0.7065],["bub67",0.9371,-0.0217,0.0626,0.7501,0.5872],["bub68",0.6192,0.0741,-0.0351,0.6941,0.8972],["bub69",0.0372,0.0238,-0.044,0.7574,0.662]]};</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {CSS2DRenderer,CSS2DObject} from 'three/addons/renderers/CSS2DRenderer.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+const D=window.AQS,$=id=>document.getElementById(id);
+const B2T=p=>new THREE.Vector3(p[0],p[2],-p[1]);            // Blender Z-up -> three Y-up
+const canvas=$('c'),R=new THREE.WebGLRenderer({canvas,antialias:true});R.setPixelRatio(Math.min(2,devicePixelRatio));R.toneMapping=THREE.AgXToneMapping;R.toneMappingExposure=1.15;
+const L2=new CSS2DRenderer();L2.domElement.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:2';document.body.appendChild(L2.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color('#0A1E2A');scene.fog=new THREE.Fog('#0A1E2A',9,22);
+const pm=new THREE.PMREMGenerator(R);scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=0.7;
+const key=new THREE.DirectionalLight('#fff4e8',2.2);key.position.set(-2.6,3.6,3);scene.add(key);
+const rim=new THREE.DirectionalLight('#bfefff',1.4);rim.position.set(0.5,3,-3.2);scene.add(rim);
+const cam=new THREE.PerspectiveCamera(38,1,0.05,60);
+const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.target.set(0.2,0.55,0);ctl.minDistance=1.5;ctl.maxDistance=9;ctl.maxPolarAngle=Math.PI*0.49;
+function size(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);L2.setSize(w,h);cam.aspect=w/h;cam.fov=w<h?62:46;cam.setViewOffset(w,h,0,Math.round(h*0.09),w,h);cam.updateProjectionMatrix()}addEventListener('resize',size);size();
+
+// ---------- story (same keys as the Blender film) ----------
+const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const PH_KEYS=[[0,7.1],[3.2,7.1],[6.2,4.2],[9.6,4.2],[11.2,5.0],[13.6,5.0],[15.2,6.05],[17.4,6.05],[18.6,6.9],[24,6.95]];
+const TU_KEYS=[[0,20],[3.2,20],[6.2,76],[9.0,76],[19.0,32],[24,26]];
+const PULSES=[[9.6,11.2],[13.6,15.2],[17.4,18.6]],READS=[6.4,12.4,16.4,19.2],DUR=24;
+const interp=(K,t)=>{for(let i=0;i<K.length-1;i++){const[a,va]=K[i],[b,vb]=K[i+1];if(t>=a&&t<=b)return b>a?va+(vb-va)*ease((t-a)/(b-a)):vb}return K[K.length-1][1]};
+const PH_COL=[[3.0,'#E5484D'],[4.5,'#F2994A'],[5.6,'#F2C94C'],[6.6,'#8EDB8A'],[7.2,'#46E0B5'],[8.5,'#3BA3D9']].map(([p,c])=>[p,new THREE.Color(c)]);
+const phColor=p=>{for(let i=0;i<PH_COL.length-1;i++){const[a,ca]=PH_COL[i],[b,cb]=PH_COL[i+1];if(p>=a&&p<=b)return ca.clone().lerp(cb,(p-a)/(b-a))}return(p<3?PH_COL[0][1]:PH_COL[PH_COL.length-1][1]).clone()};
+const CAPS=[[0,'AquaSync AI watches the tank 24/7','pH and turbidity probes report every 200 ms',-1],[3,'1 · A factory batch arrives','The acidic, cloudy discharge drops the tank to pH 4.2',0],[6.4,'2 · Sensors read, the ESP32 decides','Signals travel to the controller; it sizes a safe pulse',1],[9.6,'3 · AI doses a short base pulse','Pulse length = error ÷ learned gain × 0.6, max 3 s',2],[11.2,'4 · Wait, measure, learn','10 s mixing wait, then it checks how far pH moved and updates its gain',3],[13.6,'Repeat with smarter pulses','Each pulse is sized from what the last one taught it. Aerator follows turbidity.',3],[19.2,'5 · Safe pH: released to the drain','pH 6.9 is inside the 6.5–8.5 band; the valve opens',4]];
+const PATH_PH=D.ph.map(B2T),PATH_TU=D.tu.map(B2T);
+const along=(P,u)=>{u=Math.max(0,Math.min(1,u));const f=u*(P.length-1),i=Math.floor(f);if(i>=P.length-1)return P[P.length-1].clone();return P[i].clone().lerp(P[i+1],f-i)};
+
+// ---------- load model ----------
+const N={},M={};let rotor,rotQ;
+new GLTFLoader().load('aquasync.glb',g=>{scene.add(g.scene);g.scene.traverse(o=>{N[o.name]=o;if(o.isMesh){const m=o.material;if(m&&m.name)M[m.name]=m;}});
+ const W=M.water;if(W){W.transparent=true;W.transmission=0;W.depthWrite=false;W.roughness=0.15}
+ const G=M.glass;if(G){G.transparent=true;G.transmission=0;G.opacity=0.18;G.depthWrite=false;G.roughness=0.05;G.metalness=0}
+ ['bubble','ring','stream','outflow','drop'].forEach(k=>{if(M[k]){M[k].transparent=true;M[k].depthWrite=false}});
+ if(N.scr_txt)N.scr_txt.visible=false;
+ rotor=N['base_roll0']?N['base_roll0'].parent:null;if(rotor)rotQ=rotor.quaternion.clone();
+ addLabels();$('load').style.display='none';start()},undefined,e=>{$('load').textContent='Could not load the 3D model.'});
+
+// ---------- labels ----------
+const INFO={
+ 'Neutralisation tank':['tank','The factory discharge collects here. AquaSync keeps it between pH 6.5 and 8.5 before it is released.'],
+ 'pH probe':['ph_cap','E-201-C glass probe on a PH-4502C board. Read every 200 ms through a 10k/20k divider into ESP32 pin 35.'],
+ 'Turbidity sensor':['tu_head','Measures how cloudy the water is. Cloudier water means more solids, so the aerator runs harder.'],
+ 'AquaSync controller':['cb','ESP32 running the adaptive dosing logic, safety limits and its own Wi-Fi dashboard. Sends alarms to your phone.'],
+ 'Base pump':['base_body','12 V peristaltic pump. Raises pH. Runs in short pulses of 0.4–3 s, never continuously.'],
+ 'Acid pump':['acid_body','12 V peristaltic pump. Lowers pH when an alkaline batch arrives.'],
+ 'Aerator':['aer_pump','PWM-controlled air pump. Speed follows turbidity: 30% for clear water, up to 100% for dirty water.'],
+ 'Factory inlet':['inlet_flange','Process wastewater from the factory (dyeing, rinsing, plating). Not sewage.'],
+ 'Drain valve':['valve','Treated water leaves only when pH is back inside the safe band.']};
+const tags=[];
+function addLabels(){const tk=N['water'];
+ Object.entries(INFO).forEach(([name,[obj,txt]])=>{const o=name==='Neutralisation tank'?N['gF']:N[obj];if(!o)return;const el=document.createElement('div');el.className='tag mono';el.innerHTML='<b>●</b> '+name;el.style.pointerEvents='auto';const OFF={'pH probe':'translate(-70px,-6px)','Turbidity sensor':'translate(70px,24px)','Drain valve':'translate(40px,10px)','Neutralisation tank':'translate(-40px,-8px)'};if(OFF[name])el.style.marginLeft='0',el.dataset.off=OFF[name];
+  el.onclick=()=>{$('info').style.display='block';$('infoT').textContent=name;$('infoB').textContent=txt};
+  const wrap=document.createElement('div');wrap.appendChild(el);if(el.dataset.off)el.style.transform=el.dataset.off;const lb=new CSS2DObject(wrap);const box=new THREE.Box3().setFromObject(o),c=box.getCenter(new THREE.Vector3());lb.position.copy(c);lb.position.y=box.max.y+0.07;scene.add(lb);tags.push(lb)});
+ const sc=N['cb_screen'];if(sc){const el=document.createElement('div');el.className='screen';el.id='scr';const lb=new CSS2DObject(el);lb.position.copy(new THREE.Box3().setFromObject(sc).getCenter(new THREE.Vector3()));scene.add(lb)}}
+$('infoX').onclick=()=>$('info').style.display='none';
+let showLabels=true;$('labels').onclick=()=>{showLabels=!showLabels;$('labels').classList.toggle('sel',showLabels);tags.forEach(t=>t.visible=showLabels)};
+
+// ---------- camera path ----------
+const CAM_KEYS=[[0,[-3.4,-3.9,2.5],[0.2,-0.05,0.5]],[3,[-2.6,-3.3,2.1],[-0.3,-0.05,0.75]],[6,[-1.3,-3.0,1.8],[-0.05,-0.05,0.6]],[9,[0.9,-2.8,1.7],[0.75,-0.15,0.75]],[12,[-1.6,-2.7,1.6],[-0.35,-0.25,0.55]],[16,[-0.6,-3.0,1.9],[-0.1,-0.1,0.55]],[20,[2.2,-2.9,1.6],[1.0,0.05,0.4]],[24,[0.6,-4.2,2.3],[0.35,0,0.5]]];
+function camAt(t){for(let i=0;i<CAM_KEYS.length-1;i++){const[a,pa,ta]=CAM_KEYS[i],[b,pb,tb]=CAM_KEYS[i+1];if(t>=a&&t<=b){const u=ease((t-a)/(b-a));return[B2T(pa).lerp(B2T(pb),u),B2T(ta).lerp(B2T(tb),u)]}}const k=CAM_KEYS[CAM_KEYS.length-1];return[B2T(k[1]),B2T(k[2])]}
+let cine=true;$('cine').onclick=()=>{cine=!cine;$('cine').classList.toggle('sel',cine)};
+ctl.addEventListener('start',()=>{if(cine){cine=false;$('cine').classList.remove('sel')}});
+
+// ---------- per-frame state ----------
+const Z0=D.Z0,WL=D.WL,WT=D.waterTop,ST=D.streamTop,HIDE=new THREE.Vector3(0,-50,0);
+function apply(t){const ph=interp(PH_KEYS,t),tu=interp(TU_KEYS,t),dosing=PULSES.some(([a,b])=>t>=a&&t<=b),aer=30+70*tu/100,cloud=tu/100;
+ if(M.water){M.water.color.copy(phColor(ph));M.water.opacity=0.42+0.45*cloud}
+ const s=N.stream;if(s){if(t>=3&&t<=6.4){const grow=ease((t-3)/0.5),shr=ease((t-6)/0.4),bot=ST-(ST-WT)*grow,top=ST-(ST-WT)*shr,L=Math.max(0.001,top-bot);s.position.copy(B2T([D.inX,D.TY-0.1,(top+bot)/2]));s.scale.set(1,L,1)}else s.position.copy(HIDE)}
+ const sig=[0,1,2,3].map(i=>N['sig'+i]);sig.forEach(o=>o&&o.position.copy(HIDE));let k=0;
+ READS.forEach(r=>{if(t>=r&&t<=r+1.1&&k<4){const u=(t-r)/1.1;sig[k]&&sig[k].position.copy(along(PATH_PH,u));k++;if(k<4){sig[k]&&sig[k].position.copy(along(PATH_TU,Math.max(0,u-0.08)));k++}}});
+ const pulse=Math.max(0,...READS.map(r=>Math.exp(-(((t-r)/0.35)**2))));
+ ['Torus','Torus.001'].forEach(n=>{const o=N[n];if(o){const sc=pulse>0.05?1+0.8*(1-pulse):0.001;o.scale.set(sc,sc,sc)}});if(M.ring){M.ring.opacity=pulse;M.ring.emissiveIntensity=6*pulse}
+ const busy=dosing||(t>=6.4&&t<=19);if(M.led){const c=new THREE.Color(busy?'#F2B45A':'#46E0B5');M.led.color.copy(c);M.led.emissive.copy(c);M.led.emissiveIntensity=(dosing&&Math.floor(t*4)%2)?1:6}
+ const scr=$('scr');if(scr){scr.textContent='pH '+ph.toFixed(2);scr.style.color=ph<6.5?'#F2B45A':'#46E0B5'}
+ const spin=PULSES.reduce((a,[p,q])=>a+Math.max(0,Math.min(t,q)-p),0);if(rotor)rotor.quaternion.copy(rotQ).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),spin*9));
+ for(let i=0;i<6;i++){const d=N['drop'+i];if(!d)continue;if(dosing){const f=(t*2.2+i/6)%1,z=D.nozB[2]-0.05-f*(D.nozB[2]-0.05-WT);d.position.copy(B2T([D.nozB[0],D.nozB[1],z]))}else d.position.copy(HIDE)}
+ const act=Math.floor(D.bubbles.length*aer/100);D.bubbles.forEach(([n,p0,ox,oy,spd,wob],i)=>{const o=N[n];if(!o)return;if(i>=act){o.position.copy(HIDE);return}const u=(t*spd*(0.6+aer/140)+p0)%1,z=Z0+0.07+u*(WL-0.06);o.position.copy(B2T([D.TX+ox*(1+u)+0.012*Math.sin(t*6+wob*9),D.TY+0.05+oy*(1+u),z]))});
+ const vo=ease((t-19.6)/0.8);if(N.valve_handle)N.valve_handle.rotation.y=Math.PI/2*vo;
+ const of=N.outflow;if(of){if(vo>0.05){const L=0.6*ease((t-20)/1);of.scale.set(1,Math.max(0.001,L/0.6),1);of.position.copy(B2T([D.TX+D.TW/2+0.31+L/2,D.TY+0.3,Z0+0.12]))}else of.position.copy(HIDE)}
+ $('ph').textContent=ph.toFixed(2);$('ph').style.color=ph<6.5||ph>8.5?'#F2B45A':'#5FE0BC';$('needle').style.left=(ph/14*100)+'%';
+ $('tu').textContent=Math.round(tu)+'%';$('aer').textContent=Math.round(aer)+'%';$('pump').textContent=dosing?'DOSING':'off';$('pump').style.color=dosing?'#5FE0BC':'';
+ $('st').textContent=t<3.2?'watching':t<6.4?'batch arriving':t<9.6?'deciding':dosing?'dosing':t<19.2?'mixing · learning':'in band';
+ let ci=0;CAPS.forEach((c,i)=>{if(t>=c[0])ci=i});const C=CAPS[ci];$('cap').textContent=C[1];$('capSub').textContent=C[2];[...$('steps').children].forEach((d,i)=>d.classList.toggle('on',i<=C[3]))}
+
+// ---------- loop ----------
+let T=0,playing=true,last=performance.now();
+$('play').onclick=()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';$('play').classList.toggle('sel',playing)};
+$('restart').onclick=()=>{T=0;playing=true;$('play').textContent='Pause';$('play').classList.add('sel');cine=true;$('cine').classList.add('sel')};
+$('scrub').oninput=e=>{T=e.target.value/1000*DUR};
+function start(){const[p,g]=camAt(0);cam.position.copy(p);ctl.target.copy(g);requestAnimationFrame(loop)}
+function loop(now){const dt=Math.min(0.1,(now-last)/1000);last=now;if(playing){T+=dt;if(T>DUR+2)T=0}const t=Math.min(T,DUR);apply(t);$('scrub').value=Math.round(t/DUR*1000);
+ if(cine){const[p,g]=camAt(t);cam.position.lerp(p,0.08);ctl.target.lerp(g,0.08)}ctl.update();R.render(scene,cam);L2.render(scene,cam);requestAnimationFrame(loop)}
+</script></body></html>
