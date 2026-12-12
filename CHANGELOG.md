@@ -2,6 +2,16 @@
 
 All notable changes to AquaSync AI.
 
+## [2.1.0] - 2026-12
+
+### Added
+- **Phone alarms** through the free ntfy app: e-stop, pH probe fault, controller faults (no response, hourly limit), lost turbidity sensor, and tank pH outside the legal limit (5.5–9.0) for over 1 minute.
+  - Firmware: queued and sent only when no pump is running (`NTFY_TOPIC`, needs a hotspot with internet).
+  - Dashboard: opt-in from the *Phone alerts* card, with a test button and on-screen pop-ups and beep.
+- **History:** 24 h pH and turbidity chart (1 h / 6 h / 24 h), alarm markers, time-in-band and legal-compliance statistics, acid/base use, and CSV export. Saved in the browser in live mode.
+- **Alarm history** with raised and cleared times, plus an alarm banner with silence.
+- **Demo mode:** realistic simulated factory day (batch discharges, an empty base tank, a probe glitch, an acid spill, a maintenance e-stop) and on-demand demo scenarios.
+
 ## [2.0.0] - 2026-12
 
 ### Added

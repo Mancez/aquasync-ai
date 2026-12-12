@@ -85,6 +85,15 @@ With the main firmware running, read `turb mV` on the Serial Monitor:
 
 In Manual mode, give five 3 s doses from one pump into a measuring cylinder (15 s in total). Divide the mL collected by 15 and set `PUMP_ML_PER_S`. Repeat for the other pump if they differ.
 
+### 4.4 Phone alarms (optional)
+
+1. Install the free **ntfy** app (Android or iPhone).
+2. Tap **+** and subscribe to a private topic name, for example the one shown in the dashboard's *Phone alerts* card (server `ntfy.sh`).
+3. Paste the same name into `NTFY_TOPIC` in the firmware and fill `HOTSPOT_SSID` / `HOTSPOT_PASS` so the ESP32 has internet.
+4. Upload. Press the dashboard e-stop once to test: your phone should ring.
+
+Anyone who knows the topic name can read the alerts, so use a long random name.
+
 ## 5. First run checklist
 
 - [ ] Both relays click OFF at power-up (pumps must not run at boot)

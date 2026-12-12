@@ -116,13 +116,15 @@ Step-by-step flows, a worked example, fault handling and operator procedures: [d
 | **Smart aeration** | Aerator speed follows turbidity, from 30 % for clear water to 100 % for very cloudy water |
 | **Layered safety** | Hardware e-stop, sensor validation, 3 s pulse cap, 90 s/h dose cap, no-response fault |
 | **Local dashboard** | Live pH, turbidity, pumps, trend chart, plain-language event log, manual control |
+| **24 h history** | pH and turbidity history chart, time-in-band and legal-compliance stats, alarm log, CSV export |
+| **Phone alarms** | Faults, e-stop, probe loss and out-of-limit pH pushed to your phone with the free [ntfy](https://ntfy.sh) app |
 | **Works offline** | Own Wi-Fi network (`AquaSync-AI`). Optional join to a phone hotspot (`aquasync.local`) |
 | **Open API** | JSON over HTTP for logging or SCADA integration ([docs/API.md](docs/API.md)) |
 | **Zero dependencies** | Uses only the ESP32 Arduino core. Remembers settings across power cuts |
 
 ## Quick start
 
-**Try the dashboard now (no hardware needed):** open the [live demo](https://Mancez.github.io/aquasync-ai/dashboard/). It runs a simulator of the same control logic.
+**Try the dashboard now (no hardware needed):** open the [live demo](https://Mancez.github.io/aquasync-ai/dashboard/). It runs a simulator of the same control logic, pre-filled with 24 hours of simulated factory history. Use **Demo scenarios** (acid spill, empty base tank, probe failure) to watch the controller react, and turn on **Phone alerts** to receive the alarms on your phone.
 
 **Run it on hardware:**
 
@@ -192,6 +194,7 @@ Bench prototype (December 2026):
 - [x] Adaptive pulse dosing with learned gain
 - [x] Turbidity-driven aeration
 - [x] Local web dashboard and JSON API (v2)
+- [x] 24 h history, alarm log, CSV export and phone alarms (v2.1)
 - [ ] Hand-dosing versus AquaSync chemical-use trial
 - [ ] Data logging to SD card / CSV export
 - [ ] Industrial-grade pH transmitter (4–20 mA) and IP65 enclosure

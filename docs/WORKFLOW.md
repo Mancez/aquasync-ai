@@ -117,6 +117,27 @@ flowchart TD
     E --> REL["Released from dashboard<br/>or switch"]
 ```
 
+### 4.1 Alarm notifications
+
+```mermaid
+flowchart LR
+    D["Alarm detector<br/>(every 200 ms)"] -->|rising edge| Q["Queue alert"]
+    Q --> W{"Pump running?"}
+    W -- yes --> Q
+    W -- no --> N{"Internet via<br/>hotspot?"}
+    N -- no --> Q
+    N -- yes --> P["HTTPS POST<br/>ntfy.sh/topic"] --> PH["📱 Phone notification"]
+    D --> DB["Dashboard banner,<br/>beep, alarm history"]
+```
+
+| Alarm | Severity | Trigger |
+|---|---|---|
+| Emergency stop pressed | Alarm | E-stop engaged |
+| pH probe fault | Alarm | pH signal outside 300–3100 mV |
+| Controller fault | Alarm | 3 pulses with no response, or hourly dose limit |
+| Turbidity sensor lost | Warning | Turbidity signal under 300 mV |
+| pH outside legal limit | Warning | Tank pH below 5.5 or above 9.0 for over 1 minute |
+
 Every fault is written to the event log in plain language (for example *"FAULT: pH not responding to base. Check chemical tank and tubing."*), so the operator knows what to check.
 
 ## 5. Operator workflow
