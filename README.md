@@ -15,7 +15,8 @@
 [**3D model**](https://Mancez.github.io/aquasync-ai/model/) ·
 [**Poster**](AquaSync_AI_Poster_A1.pdf) ·
 [**Cost model**](AquaSync_ROI_Model.xlsx) ·
-[**Concept video**](media/AquaSync_AI_Concept_Demo.mp4)
+[**Concept video**](media/AquaSync_AI_Concept_Demo.mp4) ·
+[**3D film**](media/AquaSync_AI_3D_How_It_Works.mp4)
 
 AIMS Student Symposium 2026 · Group 4 · International Islamic University Malaysia (IIUM)
 
@@ -161,7 +162,7 @@ aquasync-ai/
 │   └── build.html                  Enclosure and build layout
 ├── index.html                      Project website (GitHub Pages)
 ├── journal/                        Build photos
-├── media/                          Concept demo video
+├── media/                          Concept demo video and 3D explainer film (Blender)
 ├── AquaSync_AI_Poster_A1.pdf       Symposium poster
 ├── AquaSync_ROI_Model.xlsx         Cost and payback model
 ├── .github/workflows/              CI: compiles both sketches for ESP32
