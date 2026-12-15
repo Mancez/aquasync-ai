@@ -29,6 +29,7 @@ import threading
 import time
 import urllib.parse
 import urllib.request
+import webbrowser
 from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -294,6 +295,8 @@ def main():
     ap.add_argument("--mode", choices=["auto", "demo", "hil", "live"], default="auto")
     ap.add_argument("--esp32", default=config.ESP32_BASE_URL)
     ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--open", action="store_true",
+                    help="open the dashboard in the browser once the server is ready")
     ap.add_argument("--pulse-scale", type=float, default=1.0,
                     help="hil only: real pulse = simulated pulse x this (e.g. 0.3 for long demos)")
     a = ap.parse_args()
@@ -311,6 +314,8 @@ def main():
     for ip in lan_ips():
         print(f"  on a phone     : http://{ip}:{a.port}   (same Wi-Fi)")
     print("Press Ctrl+C to stop.\n")
+    if a.open:      # only now: the server is already listening, so the page loads first time
+        threading.Timer(0.5, webbrowser.open, args=(f"http://localhost:{a.port}",)).start()
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

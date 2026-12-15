@@ -21,3 +21,4 @@ ai/models/
 ai/output/
 ai/data/ph_reactor_raw/*.csv
 ai/data/live_session.csv
+ai/launcher_log.txt
