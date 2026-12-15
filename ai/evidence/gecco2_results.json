@@ -1,0 +1,244 @@
+{
+  "AquaSync AI": {
+    "threshold": 1.0,
+    "persistence": "3 of 5 min",
+    "validation": {
+      "precision": 0.746,
+      "recall": 0.343,
+      "f1": 0.47,
+      "events": 20,
+      "events_detected": 3,
+      "median_delay_min": 2.0,
+      "false_alarm_episodes": 4,
+      "false_alarms_per_day": 0.21,
+      "days": 19.0
+    },
+    "test": {
+      "precision": 0.667,
+      "recall": 0.508,
+      "f1": 0.577,
+      "events": 22,
+      "events_detected": 12,
+      "median_delay_min": 10.5,
+      "false_alarm_episodes": 14,
+      "false_alarms_per_day": 0.28,
+      "days": 49.4
+    }
+  },
+  "Fixed limits, pH + turbidity": {
+    "threshold": 1.3,
+    "persistence": "2 of 3 min",
+    "validation": {
+      "precision": 0.924,
+      "recall": 0.22,
+      "f1": 0.356,
+      "events": 20,
+      "events_detected": 3,
+      "median_delay_min": 1.0,
+      "false_alarm_episodes": 2,
+      "false_alarms_per_day": 0.11,
+      "days": 19.0
+    },
+    "test": {
+      "precision": 0.899,
+      "recall": 0.403,
+      "f1": 0.556,
+      "events": 22,
+      "events_detected": 11,
+      "median_delay_min": 10.0,
+      "false_alarm_episodes": 4,
+      "false_alarms_per_day": 0.08,
+      "days": 49.4
+    }
+  },
+  "Fixed limits, pH only": {
+    "threshold": 1.3,
+    "persistence": "1 of 1 min",
+    "validation": {
+      "precision": 0.917,
+      "recall": 0.212,
+      "f1": 0.344,
+      "events": 20,
+      "events_detected": 2,
+      "median_delay_min": 7.5,
+      "false_alarm_episodes": 3,
+      "false_alarms_per_day": 0.16,
+      "days": 19.0
+    },
+    "test": {
+      "precision": 0.935,
+      "recall": 0.415,
+      "f1": 0.575,
+      "events": 22,
+      "events_detected": 11,
+      "median_delay_min": 8.0,
+      "false_alarm_episodes": 2,
+      "false_alarms_per_day": 0.04,
+      "days": 49.4
+    }
+  },
+  "AI + fixed pH limit (AquaSync design)": {
+    "test": {
+      "precision": 0.663,
+      "recall": 0.525,
+      "f1": 0.586,
+      "events": 22,
+      "events_detected": 12,
+      "median_delay_min": 9.0,
+      "false_alarm_episodes": 14,
+      "false_alarms_per_day": 0.28,
+      "days": 49.4
+    }
+  },
+  "per_event_test": [
+    {
+      "start": "2016-09-22 10:04:00",
+      "minutes": 157,
+      "ai_first_min": 2,
+      "ph_rule_first_min": 1
+    },
+    {
+      "start": "2016-09-24 17:36:00",
+      "minutes": 23,
+      "ai_first_min": 10,
+      "ph_rule_first_min": 6
+    },
+    {
+      "start": "2016-09-24 22:02:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-25 02:52:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-25 07:25:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-25 11:54:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-25 16:51:00",
+      "minutes": 23,
+      "ai_first_min": 7,
+      "ph_rule_first_min": 5
+    },
+    {
+      "start": "2016-09-25 21:23:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-26 01:09:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-26 05:01:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-26 09:43:00",
+      "minutes": 23,
+      "ai_first_min": 14,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-26 13:46:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-26 18:29:00",
+      "minutes": 23,
+      "ai_first_min": 2,
+      "ph_rule_first_min": 0
+    },
+    {
+      "start": "2016-09-26 23:00:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-09-27 02:20:00",
+      "minutes": 23,
+      "ai_first_min": null,
+      "ph_rule_first_min": null
+    },
+    {
+      "start": "2016-10-06 01:56:00",
+      "minutes": 29,
+      "ai_first_min": 12,
+      "ph_rule_first_min": 12
+    },
+    {
+      "start": "2016-10-06 21:55:00",
+      "minutes": 29,
+      "ai_first_min": 13,
+      "ph_rule_first_min": 12
+    },
+    {
+      "start": "2016-10-07 19:32:00",
+      "minutes": 29,
+      "ai_first_min": 14,
+      "ph_rule_first_min": 13
+    },
+    {
+      "start": "2016-10-08 12:28:00",
+      "minutes": 29,
+      "ai_first_min": 11,
+      "ph_rule_first_min": 10
+    },
+    {
+      "start": "2016-10-09 05:23:00",
+      "minutes": 29,
+      "ai_first_min": 8,
+      "ph_rule_first_min": 8
+    },
+    {
+      "start": "2016-10-10 02:01:00",
+      "minutes": 29,
+      "ai_first_min": 11,
+      "ph_rule_first_min": 13
+    },
+    {
+      "start": "2016-11-03 07:22:00",
+      "minutes": 77,
+      "ai_first_min": 2,
+      "ph_rule_first_min": 0
+    }
+  ],
+  "timing_summary_test": {
+    "ai_earlier": 2,
+    "same_minute": 2,
+    "ph_rule_earlier": 8,
+    "combined_median_first_min": 9.0
+  },
+  "split": {
+    "train": "2016-08-03 to 2016-08-31 (normal rows only)",
+    "validation": "2016-09-01 to 2016-09-19",
+    "test": "2016-09-20 to 2016-11-08",
+    "rows_total": 139566,
+    "event_minutes_total": 1726
+  },
+  "ai_alarm_drivers_test": {
+    "pH": 0.917,
+    "Trueb": 0.083
+  }
+}
