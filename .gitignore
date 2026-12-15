@@ -13,3 +13,11 @@ secrets.h
 Thumbs.db
 .vscode/
 .idea/
+
+# Python (AI layer)
+__pycache__/
+*.pyc
+ai/models/
+ai/output/
+ai/data/ph_reactor_raw/*.csv
+ai/data/live_session.csv

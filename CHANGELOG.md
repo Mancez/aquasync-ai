@@ -2,6 +2,25 @@
 
 All notable changes to AquaSync AI.
 
+## [3.0.0] - 2026-12
+
+### Added
+- **AI layer** (`ai/`), a Python service on a laptop that reads the controller over `/api/state`:
+  - Anomaly detection trained only on normal operation: 9 behaviour features per second, per-feature learned normal ranges plus an Isolation Forest, a persistence filter, and a data-quality gate for "no pH signal".
+  - Comparison with the current firmware alarms (probe fault, controller fault, legal limit > 60 s): which events only the AI caught, and how many seconds earlier.
+  - Recommendations in the form observation, evidence, likely cause, what to check. Template offline, or the Claude API when `ANTHROPIC_API_KEY` is set.
+  - New scenario: **slow acid leak**. pH stays in band, the current alarms stay silent, and the AI catches it.
+- **Merged dashboard** (`ai/web/dashboard.html`): the v2.2 dashboard plus an AI anomaly chart, "AI vs your current alarms", recommendation cards, an AI insight banner and a prototype-hardware card.
+- **Hardware-in-the-loop mode** (`server.py --mode hil`): the laptop simulates only the pH; every dose is sent to the ESP32 as a manual command, so the real pumps and aerator run. E-stop is forwarded, and refusals from the ESP32's own safety are shown. `--pulse-scale` shortens real pulses for long demos.
+- `ai/selftest.py`: a headless test of every scenario and of the false-alarm rate. Offline research benchmark with a loader for the Terzi et al. (2021) pH reactor dataset (Zenodo 10.5281/zenodo.3956067).
+- Windows launchers `start_demo.bat` and `start_symposium.bat` (find Anaconda Python automatically).
+
+### Changed
+- The dashboard card "AI dosing brain" is renamed **"Adaptive dosing · learned gain"** in the merged dashboard. It is an adaptive controller, not machine learning, which keeps the AI claims precise.
+
+### Unchanged
+- ESP32 firmware v2.2: no reflash needed.
+
 ## [2.2.0] - 2026-12
 
 ### Added

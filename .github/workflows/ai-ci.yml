@@ -1,0 +1,29 @@
+name: AI layer CI
+
+on:
+  push:
+    paths:
+      - "ai/**"
+      - ".github/workflows/ai-ci.yml"
+  pull_request:
+    paths:
+      - "ai/**"
+  workflow_dispatch:
+
+jobs:
+  selftest:
+    name: AI self-test (simulated scenarios)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ai
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Import check
+        run: python -c "import server, ai_engine, tanksim; print('imports ok')"
+      - name: Scenario self-test
+        run: python selftest.py
