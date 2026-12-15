@@ -88,6 +88,17 @@ footer{padding:6px 22px 22px;color:var(--mut);font-size:12px;text-align:center}
 .cause{font-size:17px;font-weight:800;margin:10px 0 8px}
 .rkv{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;font-size:13px;line-height:1.45}.rkv span:nth-child(odd){color:var(--mut)}
 .rsrc{font-size:11px;color:var(--mut);margin-top:8px}
+.rsum{font-size:14px;line-height:1.45;margin:2px 0 8px}.ract{font-size:14px;line-height:1.45;padding:8px 10px;border-radius:8px;background:rgba(95,224,188,.08)}
+.ract b{color:var(--mint);margin-right:6px}details.rev{margin-top:8px;font-size:12.5px;color:var(--mut)}details.rev summary{cursor:pointer;color:var(--cyan)}
+details.rev .rkv{margin-top:8px}.watch{font-size:12.5px;color:var(--mut);margin-top:10px}
+.ev{display:grid;grid-template-columns:1.3fr 1fr;gap:18px;margin-top:12px}.evb{border:1px solid var(--line);border-radius:10px;padding:14px;background:rgba(7,23,34,.55)}
+.evh{font-size:15px;font-weight:800;margin-bottom:4px}.evs{font-size:12px;color:var(--mut);margin-bottom:12px}
+.evrow{display:grid;grid-template-columns:190px 1fr 88px;gap:10px;align-items:center;font-size:13px;margin:8px 0}
+.evbar{height:14px;border-radius:4px;background:rgba(127,179,196,.14);overflow:hidden}.evbar i{display:block;height:100%;border-radius:4px}
+.evk{font-size:14px;line-height:1.5;margin-top:10px}.evk b{color:var(--mint)}.evlim{font-size:11.5px;color:var(--mut);margin-top:12px;line-height:1.5}
+.evlinks{font-size:12px;margin-top:10px}.evlinks a{color:var(--cyan);margin-right:12px}
+.big2{font-size:34px;font-weight:800}
+@media (max-width:1100px){.ev{grid-template-columns:1fr}.evrow{grid-template-columns:150px 1fr 80px}}
 .hwstate{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px;font-weight:700}
 @media (max-width:1100px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}.c6{grid-column:span 12}}
 @media (max-width:620px){.c3{grid-column:span 12}.big{font-size:42px}header{flex-wrap:wrap}.hr .clk{display:none}.verdict{grid-template-columns:1fr}}
@@ -127,6 +138,8 @@ footer{padding:6px 22px 22px;color:var(--mut);font-size:12px;text-align:center}
   <p class="note" id="aiNote">"Teach normal" re-trains the AI on the last few minutes, if you confirm they were normal operation.</p></section>
  <section class="card c12 ai"><div class="hhead"><p class="lab mono">AI engineer recommendations<span class="aitag">OBSERVATION · EVIDENCE · CAUSE · CHECK</span></p><span class="mono" style="font-size:12px;color:var(--mut)" id="recCount"></span></div>
   <div class="recs" id="recs"><div class="note">No anomalies yet. Try a demo scenario below; "Slow acid leak" is the one your current alarms cannot see.</div></div></section>
+ <section class="card c12 ai" id="evCard"><div class="hhead"><p class="lab mono">AI tested on real-world data<span class="aitag">OFFLINE EVALUATION · REAL DATASETS</span></p><span class="mono" style="font-size:12px;color:var(--mut)">same numbers as the poster</span></div>
+  <div class="ev" id="ev"><div class="note">Loading results…</div></div></section>
 
  <section class="card c8"><p class="lab mono">pH over time · safe band shaded</p><canvas id="chart" width="1200" height="320"></canvas></section>
  <section class="card c4"><p class="lab mono">Prototype hardware · ESP32</p>
@@ -286,14 +299,39 @@ function drawAI(){const a=AI,c=$('aichart'),x=c.getContext('2d'),W=c.width,Hh=c.
  if(sc.length>1){x.strokeStyle='#3BC4E8';x.lineWidth=2.4;x.beginPath();sc.forEach((v,i)=>{const px=X(i+off),py=Y(v);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.lineWidth=1}
  rf.forEach((f,i)=>{if(f){x.fillStyle='#F2B45A';x.fillRect(X(i+off)-1,Hh-B+10,(W-L-R)/n+2,10)}});
  x.fillStyle='#86A6B4';x.fillText('current alarms',L,Hh-4);x.fillText('last 5 min',W-R-90,Hh-4)}
-function renderRecs(){const eps=(AI.episodes||[]),box=$('recs');$('recCount').textContent=eps.length?eps.length+' episode(s)':'';
- if(!eps.length){box.innerHTML='<div class="note">No anomalies yet. Try a demo scenario below; "Slow acid leak" is the one your current alarms cannot see.</div>';return}
- box.innerHTML=eps.map(e=>{const r=e.rec||{},dur=Math.max(1,Math.round(((e.end||Date.now()/1000)-e.start))),cls=e.caught_by_rules?'both':'aionly';
-  const badge=e.caught_by_rules?('ALSO ALARMED · '+(e.lead_s>0?'AI '+e.lead_s+' s EARLIER':'AI '+(-e.lead_s)+' s later')):'AI ONLY · CURRENT ALARMS SILENT';
-  return '<div class="rec '+cls+(e.open?' open':'')+'"><div class="rtop"><span class="badge '+cls+'">'+badge+'</span><span class="mono" style="font-size:12px;color:var(--mut)">'+(e.open?'<span class="badge live">LIVE</span> ':'')+fmtT(e.start*1000)+' · '+dur+' s</span></div>'
+function renderRecs(){const all=(AI.episodes||[]),box=$('recs');
+ const dur=e=>Math.max(1,Math.round(((e.end||Date.now()/1000)-e.start)));
+ // vague "unusual pattern" events stay quiet unless they last 30 s or more
+ const eps=all.filter(e=>!(e.rec&&e.rec.vague)||dur(e)>=30);
+ const watching=eps.filter(e=>e.rec&&e.rec.vague), clear=eps.filter(e=>!(e.rec&&e.rec.vague));
+ $('recCount').textContent=clear.length?clear.length+' event(s) · newest first':'';
+ if(!clear.length&&!watching.length){box.innerHTML='<div class="note">No anomalies yet. Try a demo scenario below; "Slow acid leak" is the one your current alarms cannot see.</div>';return}
+ const card=e=>{const r=e.rec||{},cls=e.caught_by_rules?'both':'aionly';
+  const badge=e.caught_by_rules?(e.lead_s>0?'⚡ AI '+e.lead_s+' s BEFORE CURRENT ALARM':'ALSO CAUGHT BY CURRENT ALARM'):'⚡ AI ONLY · CURRENT ALARMS SILENT';
+  return '<div class="rec '+cls+(e.open?' open':'')+'"><div class="rtop"><span class="badge '+cls+'">'+badge+'</span><span class="mono" style="font-size:12px;color:var(--mut)">'+(e.open?'<span class="badge live">LIVE</span> ':'')+fmtT(e.start*1000)+'</span></div>'
   +'<div class="cause">'+esc(r.cause||'Analysing…')+'</div>'
-  +(r.cause?'<div class="rkv"><span>Observation</span><span>'+esc(r.observation)+'</span><span>Evidence</span><span>'+esc(r.evidence)+'</span><span>Check</span><span><b>'+esc(r.step)+'</b></span></div><div class="rsrc mono">written by: '+esc(r.source)+'</div>':'')+'</div>'}).join('');
- eps.forEach(e=>{if(e.rec&&e.rec.cause&&!notified.has(e.id)&&Date.now()/1000-e.start<120){notified.add(e.id);beep(1320);pushPhone('AquaSync AI insight'+(SRC!=='live'?' (demo)':''),e.rec.cause+(e.caught_by_rules?'':' · current alarms silent')+' · '+e.rec.step,4,['brain'])}else if(e.rec)notified.add(e.id)})}
+  +(r.cause?'<div class="rsum">'+esc(r.summary||'')+'</div><div class="ract"><b>➜</b>'+esc((r.step||'').split('. ')[0].replace(/\.$/,''))+'.</div>'
+   +'<details class="rev"><summary>Show AI evidence</summary><div class="rkv"><span>Observation</span><span>'+esc(r.observation)+'</span><span>Evidence</span><span>'+esc(r.evidence)+'</span><span>Full check</span><span>'+esc(r.step)+'</span><span>Written by</span><span>'+esc(r.source)+'</span><span>Duration</span><span>'+dur(e)+' s</span></div></details>':'')+'</div>'};
+ box.innerHTML=clear.slice(0,2).map(card).join('')
+  +(clear.length>2?'<div class="watch">+ '+(clear.length-2)+' earlier event(s) in the alarm history</div>':'')
+  +(watching.length?'<div class="watch">AI watching: '+watching.length+' unusual pattern(s) without a clear cause yet (latest '+fmtT(watching[0].start*1000)+')</div>':'');
+ eps.forEach(e=>{if(e.rec&&e.rec.cause&&!e.rec.vague&&!notified.has(e.id)&&Date.now()/1000-e.start<120){notified.add(e.id);beep(1320);pushPhone('AquaSync AI insight'+(SRC!=='live'?' (demo)':''),e.rec.cause+(e.caught_by_rules?'':' · current alarms silent')+' · '+(e.rec.summary||e.rec.step),4,['brain'])}else if(e.rec)notified.add(e.id)})}
+// ---------- real-data evidence (offline evaluation, loaded once) ----------
+async function loadEvidence(){let d;try{d=await api('/api/evidence')}catch(e){$('ev').innerHTML='<div class="note">Evidence not available (start the dashboard with server.py).</div>';return}
+ if(!d.available){$('ev').innerHTML='<div class="note">Evidence files missing from the evidence/ folder.</div>';return}
+ const g=d.gecco,m=Math.max(...g.rows.map(r=>r.events));
+ const rows=g.rows.map((r,i)=>'<div class="evrow"><span>'+esc(r.label)+'</span><span class="evbar"><i style="width:'+(100*r.events_detected/m)+'%;background:'+(i<2?'var(--cyan)':'#7f8f98')+'"></i></span><b class="mono">'+r.events_detected+' / '+r.events+'</b></div>').join('');
+ const fa=g.rows.map(r=>esc(r.label.split(' (')[0])+': '+r.false_alarms_per_day.toFixed(2)).join(' · ');
+ const I=d.ismailia;
+ $('ev').innerHTML='<div class="evb"><div class="evh">② Detect abnormal behaviour</div><div class="evs">GECCO 2018 · real drinking-water sensors · '+Math.round(g.days)+' test days · events caught</div>'+rows
+  +'<div class="evk">The AI catches events a fixed pH alarm misses <b>when it watches several sensors</b>. With only pH + turbidity it is no better, so the next hardware step is conductivity and redox (ORP) sensors.</div>'
+  +'<div class="evlim mono">False alarms per day · '+fa+'</div></div>'
+  +'<div class="evb"><div class="evh">③ Support engineering decisions</div><div class="evs">Ismailia sewage plant · '+I.days.toLocaleString()+' real daily records · '+I.unusual+' unusual inlet days flagged</div>'
+  +'<div style="display:flex;gap:24px;align-items:flex-end"><div><div class="big2" style="color:var(--mint)">'+Math.round(I.bod_unusual_pct)+'%</div><div class="sub">of unusual inlet days ended with treated-water BOD &gt; 50 mg/L</div></div><div><div class="big2" style="color:var(--mut)">'+Math.round(I.bod_normal_pct)+'%</div><div class="sub">of normal days</div></div></div>'
+  +'<div class="evk">Unusual inlet days were linked to worse treated water (p = '+I.bod_p+'), so an AI flag on the inlet is an early warning for the engineer.</div></div>'
+  +'<div class="evlim" style="grid-column:1/-1">Offline evaluation on public real-world data (drinking water and municipal sewage), not industrial wastewater; time-based train/test split, thresholds never tuned on test data. Code and results: analysis/ and evidence/ folders.'
+  +'<div class="evlinks">'+d.charts.map(c=>'<a href="/evidence/'+encodeURIComponent(c)+'" target="_blank">'+esc(c.replace(/^\d_/,'').replace(/_/g,' ').replace('.png',''))+'</a>').join('')+'</div></div>'}
+loadEvidence();
 $('aiLearn').onclick=async()=>{try{const r=await api('/api/ai/learn',{method:'POST'});$('aiNote').textContent=r.msg}catch(e){$('aiNote').textContent='Could not reach the AI server.'}};
 $('aiReset').onclick=async()=>{try{await api('/api/ai/reset',{method:'POST'});notified.clear();$('aiNote').textContent='AI history cleared.'}catch(e){}};
 

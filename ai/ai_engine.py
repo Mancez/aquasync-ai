@@ -330,6 +330,15 @@ class AIEngine:
         else:
             cause = "Unusual treatment pattern"
             step = "Review the event log and the most recent batches around this time."
+        # one plain sentence for the card (the full evidence stays behind "Show AI evidence")
+        summary = {
+            "pH probe signal lost": f"No pH signal for {e['no_signal_frac'] * 100:.0f}% of this event.",
+            "Base dosing is not raising the pH": f"Base pump on {e['base_duty'] * 100:.0f}% of the time, but pH barely moves.",
+            "Strong acid shock entering the tank": f"pH fell to {e['ph_min']:.1f}; the tank is responding weakly.",
+            "Continuous acid load (slow drift)": f"pH keeps falling {abs(e['idle_slope']) * 60:.1f} pH/min with the pumps off.",
+            "Strong alkaline shock entering the tank": f"pH rose to {e['ph_max']:.1f}.",
+            "Rising chemical demand": f"Dosing is {ratio:.1f}x normal just to hold the pH.",
+        }.get(cause, f"pH {e['ph_min']:.1f} to {e['ph_max']:.1f}; no clear cause yet.")
         evidence = (f"pH {e['ph_min']:.2f}-{e['ph_max']:.2f} (mean {e['ph_mean']:.2f}); "
                     f"dosing {e['dose300'] * 100:.0f}% of the last 5 min vs "
                     f"{e['normal_dose300'] * 100:.0f}% normally; pH response to dosing "
@@ -344,7 +353,7 @@ class AIEngine:
                         for d in drv if d["x_normal"] >= 1.0)
         obs = "The AI flagged behaviour that does not match the normal operation it learned"
         obs += f"; strongest signals: {why}." if why else "."
-        return {"observation": obs,
+        return {"observation": obs, "summary": summary, "vague": cause == "Unusual treatment pattern",
                 "evidence": evidence, "cause": cause, "step": step, "source": "AI template",
                 "_e": e}
 

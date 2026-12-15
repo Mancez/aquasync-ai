@@ -2,6 +2,17 @@
 
 All notable changes to AquaSync AI.
 
+## [3.1.0] - 2026-12
+
+### Added
+- **Real-data evidence panel** on the dashboard ("AI tested on real-world data"), served from `ai/evidence/` via `/api/evidence`:
+  - GECCO 2018 (real drinking-water sensors, 49 test days, 22 labelled events): AI with 9 sensors caught 22/22 events vs 11/22 for a fixed pH alarm (2.69 vs 0.04 false-alarm episodes per day). With only pH + turbidity (the prototype's sensors) the AI caught 12/22: no real gain.
+  - Ismailia sewage plant (2,737 daily records): treated-water BOD > 50 mg/L on 35% of AI-flagged unusual inlet days vs 23% of normal days (Fisher's exact p = 0.017).
+- `ai/analysis/`: reproducible scripts (chronological split, thresholds tuned on validation only).
+
+### Changed
+- Recommendation cards are shorter: badge, title, one-line summary, one action. Full evidence is behind "Show AI evidence". At most 2 cards, newest first. Vague "unusual pattern" events show only if they last 30 s or more, as a one-line "AI watching" note.
+
 ## [3.0.0] - 2026-12
 
 ### Added

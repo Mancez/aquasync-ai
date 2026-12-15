@@ -39,6 +39,33 @@ from tanksim import TankSim
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DASHBOARD = os.path.join(HERE, "web", "dashboard.html")
+EVIDENCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evidence")
+
+
+def load_evidence():
+    """Offline results on public real-world datasets (made by analysis/*.py). Read-only."""
+    def rd(name):
+        try:
+            with open(os.path.join(EVIDENCE_DIR, name), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return None
+    g9, g2, ism = rd("gecco_results.json"), rd("gecco2_results.json"), rd("ismailia_results.json")
+    if not (g9 and g2 and ism):
+        return {"available": False}
+    pick = lambda r: {k: r["test"][k] for k in ("events_detected", "events", "false_alarms_per_day", "f1")}
+    b = ism["final_BOD5_eff_over_50_pct"]
+    return {
+        "available": True,
+        "gecco": {"days": g9["AquaSync AI"]["test"]["days"],
+                  "rows": [dict(label="AI, 9 sensors", **pick(g9["AquaSync AI"])),
+                           dict(label="AI, pH + turbidity (prototype sensors)", **pick(g2["AquaSync AI"])),
+                           dict(label="Fixed pH alarm (no AI)", **pick(g9["Fixed limits, pH only"]))]},
+        "ismailia": {"days": ism["days"], "unusual": ism["anomalous_days"],
+                     "bod_unusual_pct": b["anomalous_days"], "bod_normal_pct": b["normal_days"], "bod_p": ism.get("bod_fisher_p"),
+                     "drivers": ism["drivers_of_anomalous_days"]},
+        "charts": sorted(os.listdir(os.path.join(EVIDENCE_DIR, "charts"))),
+    }
 
 
 # ====================================================================== ESP32 link
@@ -259,6 +286,21 @@ class Handler(BaseHTTPRequestHandler):
         elif p == "/api/ai/learn":
             ok, msg = APP.ai.learn_normal()
             self._json({"ok": ok, "msg": msg})
+        elif p == "/api/evidence":
+            self._json(load_evidence())
+        elif p.startswith("/evidence/") and p.endswith(".png"):
+            name = os.path.basename(p)                       # no paths: only files in evidence/charts
+            fp = os.path.join(EVIDENCE_DIR, "charts", name)
+            if os.path.isfile(fp):
+                with open(fp, "rb") as f:
+                    body = f.read()
+                self.send_response(200)
+                self.send_header("Content-Type", "image/png")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            else:
+                self._json({"error": "not found"}, 404)
         elif p == "/api/ai/reset":
             APP.ai.reset_history()
             self._json({"ok": True})
