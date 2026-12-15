@@ -4,11 +4,18 @@ No anomaly labels exist, so this is unsupervised: learn what a normal inlet day 
 flag unusual days, then explain WHICH inlet conditions drive them and what happens downstream.
 This is the "learn from data so the company can improve the process" part of AquaSync AI.
 """
+from pathlib import Path
+HERE = Path(__file__).resolve().parent          # ai/analysis
+DATA = HERE / "data"                             # put the downloaded datasets here (see README.md)
+EVID = HERE.parent / "evidence"                  # results + charts read by the dashboard
+WORK = HERE / "output"                           # large per-row files (not in git)
+WORK.mkdir(exist_ok=True); (EVID / "charts").mkdir(parents=True, exist_ok=True)
+
 import json, numpy as np, pandas as pd
 from scipy.stats import fisher_exact
 from sklearn.ensemble import IsolationForest
 
-d = pd.read_csv("/home/claude/datasets/ismailia.csv")
+d = pd.read_csv(DATA / "Ismailia_WWTP_monitoring_2000-2008.csv")
 d["date"] = pd.to_datetime(d.SampleDate, format="%d-%m-%y")
 INF = ["pH_inf", "Flow", "BOD5_inf", "TSS_inf", "VSS_inf", "DO_inf", "Temp"]
 inl = d[d.Stage == 1][["date"] + INF].reset_index(drop=True)          # inlet values repeat per stage
@@ -48,6 +55,6 @@ res = {
     "pH_inf_monthly_mean": x.groupby(x.date.dt.month).pH_inf.mean().round(2).to_dict(),
     "corr_pH_inf": x[INF].corr()["pH_inf"].round(2).drop("pH_inf").to_dict(),
 }
-json.dump(res, open("/home/claude/analysis/ismailia_results.json", "w"), indent=2, default=str)
-x.to_csv("/home/claude/analysis/ismailia_scored.csv", index=False)
+json.dump(res, open(EVID / "ismailia_results.json", "w"), indent=2, default=str)
+x.to_csv(WORK / "ismailia_scored.csv", index=False)
 print(json.dumps(res, indent=2, default=str))

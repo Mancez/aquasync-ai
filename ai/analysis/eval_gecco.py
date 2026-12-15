@@ -7,6 +7,13 @@ Method (kept honest on purpose):
   per-feature robust normal ranges + Isolation Forest, persistence filter.
 - Baseline = fixed alarm limits per sensor (classic SCADA/PLC style), also tuned on validation.
 """
+from pathlib import Path
+HERE = Path(__file__).resolve().parent          # ai/analysis
+DATA = HERE / "data"                             # put the downloaded datasets here (see README.md)
+EVID = HERE.parent / "evidence"                  # results + charts read by the dashboard
+WORK = HERE / "output"                           # large per-row files (not in git)
+WORK.mkdir(exist_ok=True); (EVID / "charts").mkdir(parents=True, exist_ok=True)
+
 import json, sys, numpy as np, pandas as pd
 REFIT = "--refit" in sys.argv
 from sklearn.ensemble import IsolationForest
@@ -14,7 +21,7 @@ from sklearn.ensemble import IsolationForest
 SENS = ["Tp", "Cl", "pH", "Redox", "Leit", "Trueb", "Cl_2", "Fm", "Fm_2"]
 T_VAL, T_TEST = pd.Timestamp("2016-09-01"), pd.Timestamp("2016-09-20")
 
-g = pd.read_csv("/home/claude/datasets/gecco.csv", index_col=0, parse_dates=["Time"])
+g = pd.read_csv(DATA / "1_gecco2018_water_quality.csv", index_col=0, parse_dates=["Time"])
 g = g.sort_values("Time").reset_index(drop=True)
 g[SENS] = g[SENS].ffill()                     # sensor gaps: hold last value (online-safe)
 y = g.EVENT.astype(int).values
@@ -146,7 +153,7 @@ zt = (Z / zlim)[test & g.ai_alarm.values]
 drivers = zt.idxmax(axis=1).str.split("_").str[0].replace({"Cl": "Cl"}).value_counts(normalize=True).round(3)
 out["ai_alarm_drivers_test"] = drivers.to_dict()
 
-json.dump(out, open("/home/claude/analysis/gecco_results%s.json" % ("_refit" if REFIT else ""), "w"), indent=2, default=str)
+json.dump(out, open(EVID / ("gecco_results%s.json" % ("_refit" if REFIT else "")), "w"), indent=2, default=str)
 g[["Time"] + SENS + ["EVENT", "ai_score", "ai_alarm", "ph_alarm", "rule_alarm"]].assign(split=split).to_csv(
-    "/home/claude/analysis/gecco_scored.csv", index=False)
+    WORK / "gecco_scored.csv", index=False)
 print(json.dumps(out, indent=2, default=str))

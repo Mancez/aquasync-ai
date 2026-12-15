@@ -1,18 +1,24 @@
 """Poster-ready charts (300 dpi PNG, light background). Every number comes from the result JSON/CSV files."""
+from pathlib import Path
+HERE = Path(__file__).resolve().parent          # ai/analysis
+DATA = HERE / "data"                             # put the downloaded datasets here (see README.md)
+EVID = HERE.parent / "evidence"                  # results + charts read by the dashboard
+WORK = HERE / "output"                           # large per-row files (not in git)
+WORK.mkdir(exist_ok=True); (EVID / "charts").mkdir(parents=True, exist_ok=True)
+
 import json, numpy as np, pandas as pd, matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-OUT = "/home/claude/analysis/charts/"
-import os; os.makedirs(OUT, exist_ok=True)
+OUT = str(EVID / "charts") + "/"
 BLUE, GRAY, LGRAY, ORANGE = "#257de0", "#9a9a9a", "#d9d9d9", "#f47230"
 TXT, TXT2 = "#191919", "#666666"
 plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 13, "text.color": TXT, "axes.labelcolor": TXT2,
                      "xtick.color": TXT2, "ytick.color": TXT2, "axes.edgecolor": LGRAY,
                      "axes.spines.top": False, "axes.spines.right": False})
 
-G = json.load(open("/home/claude/analysis/gecco_results.json"))
-I = json.load(open("/home/claude/analysis/ismailia_results.json"))
+G = json.load(open(EVID / "gecco_results.json"))
+I = json.load(open(EVID / "ismailia_results.json"))
 M = [("AI + fixed pH limit (AquaSync design)", "AquaSync: AI + fixed\npH alarm together"),
      ("AquaSync AI", "AI alone\n(learned normal behaviour)"),
      ("Fixed limits, pH only", "Fixed pH alarm limit"),
@@ -30,7 +36,7 @@ def hbar(ax, labels, vals, fmt, colors, xmax, title):
 
 
 # 1. GECCO: does the AI help? depends on how many sensors it watches
-G2 = json.load(open("/home/claude/analysis/gecco2_results.json"))
+G2 = json.load(open(EVID / "gecco2_results.json"))
 rows = [("AI, 9 sensors\n(pH, conductivity, redox, ...)", G["AquaSync AI"]["test"], BLUE),
         ("AI, pH + turbidity only\n(AquaSync prototype sensors)", G2["AquaSync AI"]["test"], BLUE),
         ("Fixed pH alarm limit", G["Fixed limits, pH only"]["test"], GRAY)]
@@ -49,7 +55,7 @@ fig.text(0.01, -0.05, "Data: GECCO 2018 Industrial Challenge, Thüringer Fernwas
 fig.savefig(OUT + "1_gecco_events_vs_false_alarms.png", dpi=300, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
 # 2. GECCO example event: AI raises the alarm, the fixed pH limit stays silent
-d = pd.read_csv("/home/claude/analysis/gecco_scored.csv", parse_dates=["Time"])
+d = pd.read_csv(WORK / "gecco_scored.csv", parse_dates=["Time"])
 ph_th = G["Fixed limits, pH only"]["threshold"]
 tr = (d.Time < "2016-09-01") & (~d.EVENT); med = d.loc[tr, "pH"].median(); q = (d.loc[tr, "pH"] - med).abs().quantile(.999)
 PHBAND = (med - q * ph_th, med + q * ph_th)
@@ -114,4 +120,4 @@ fig.suptitle("Unusual inlet days are linked to worse treated water", x=0.01, y=1
 fig.text(0.01, -0.05, "Isolation Forest flagged the most unusual 3% of 2,737 days; the reason shown is the inlet variable furthest "
          "from its normal range. 50 mg/L = Malaysian Standard B BOD limit, shown for reference only.", fontsize=10, color=TXT2)
 fig.savefig(OUT + "4_ismailia_unusual_days.png", dpi=300, bbox_inches="tight", facecolor="white"); plt.close(fig)
-print("ok", os.listdir(OUT))
+print("charts saved to", OUT)
