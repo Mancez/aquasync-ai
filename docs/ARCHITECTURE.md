@@ -9,6 +9,7 @@ This document describes how AquaSync AI is put together, from the probes in the 
 - [5. Network and dashboard](#5-network-and-dashboard)
 - [6. Safety architecture](#6-safety-architecture)
 - [7. Design decisions](#7-design-decisions)
+- [8. AI layer (laptop)](#8-ai-layer-laptop)
 
 ---
 
@@ -206,3 +207,34 @@ flowchart TB
 | Local web dashboard on the ESP32 | Blynk (used in v1.x), MQTT cloud | No internet dependency, no account, no subscription, works on any phone browser. Blynk went offline when the board was powered from the supply rather than USB |
 | No external libraries | Arduino JSON, async web server | Easier for a factory technician to install. Nothing to version-match |
 | ESP32 + off-the-shelf modules | PLC + industrial pH transmitter | About RM 600 for the prototype and about RM 14,000 for an installed factory version, against far more for an industrial PLC system. Sized for SMEs |
+
+## 8. AI layer (laptop)
+
+From v3 a Python service on a laptop adds an advisory AI layer. It never sits inside the control loop: the ESP32 keeps dosing and every safety rule even if the laptop is off.
+
+```mermaid
+flowchart LR
+    subgraph ESP32["ESP32 (unchanged v2.2)"]
+        CTL["Control + safety"]
+        API["/api/state · /api/cmd"]
+    end
+    subgraph LAPTOP["Laptop: ai/"]
+        SRV["server.py<br/>same API + /api/ai"]
+        SIM["tanksim.py<br/>simulated pH (hil / demo)"]
+        AI["ai_engine.py<br/>features → anomaly model → recommendation"]
+        WEB["web/dashboard.html"]
+    end
+    CTL --- API
+    API -- "state, 1 Hz (live)" --> SRV
+    SRV -- "manual dose / aerator / e-stop (hil)" --> API
+    SIM --> SRV
+    SRV --> AI --> WEB
+```
+
+- **Modes.** `demo` simulates everything. `hil` simulates only the pH, while the real pumps and aerator run through the ESP32's manual commands. `live` uses the ESP32's own sensors.
+- **Model.** Nine features per second. Per-feature normal ranges (robust median and spread, a separate limit for each feature) plus an Isolation Forest for unusual combinations. Flag when 5 of the last 7 seconds look abnormal. Trained only on normal operation.
+- **Baseline.** The AI is always compared with the firmware's own alarms, so the dashboard shows when it adds value and when it misses something.
+- **Safety.** The ESP32 still enforces e-stop, the 90 s/h dose limit and the manual pulse cap on every laptop command. Refusals are surfaced on the dashboard.
+
+Details: [ai/README.md](../ai/README.md).
+
