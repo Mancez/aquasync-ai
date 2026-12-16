@@ -134,6 +134,14 @@ class ESP32Link:
                     return self._use(found[0])
 
     def _use(self, url):
+        # name lookups of aquasync.local can take seconds on Windows: resolve once, then use the IP
+        try:
+            host = urllib.parse.urlparse(url).hostname
+            ip = socket.gethostbyname(host)
+            if ip != host:
+                url = url.replace(host, ip, 1)
+        except OSError:
+            pass
         print(f"ESP32 found at {url}", flush=True)
         self.url = url; self.status["url"] = url; self.misses = 0
 
