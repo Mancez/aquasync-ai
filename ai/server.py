@@ -87,6 +87,11 @@ class ESP32Link:
 
     def __init__(self, base_url, hil):
         self.url = base_url.rstrip("/")
+        # where to look if the ESP32 is not at the configured address (e.g. both on the phone hotspot)
+        extra = load_settings().get("esp32_url")
+        self.candidates = list(dict.fromkeys(u.rstrip("/") for u in
+                                             [self.url, extra or self.url, "http://aquasync.local", "http://192.168.4.1"]))
+        self.misses = 0
         self.hil = hil
         self.q = queue.Queue()
         self.last_log_id = 0
@@ -104,6 +109,41 @@ class ESP32Link:
                 return json.loads(r.read().decode())
         except Exception:
             return None
+
+    def _find(self):
+        """Try the known addresses, then scan this laptop's own network (phone hotspots are small)."""
+        tried = [u for u in self.candidates if u != self.url]
+        for u in tried:
+            if esp32_answers(u):
+                return self._use(u)
+        for ip in lan_ips():
+            parts = ip.split(".")
+            if len(parts) != 4 or ip.startswith("127."):
+                continue
+            base = ".".join(parts[:3])
+            hosts = [f"http://{base}.{i}" for i in range(1, 255) if f"{base}.{i}" != ip]
+            found = []
+            def probe(u):
+                if not found and esp32_answers(u, timeout=0.6):
+                    found.append(u)
+            ts = [threading.Thread(target=probe, args=(u,), daemon=True) for u in hosts]
+            for i in range(0, len(ts), 64):                  # 64 at a time, about 3 s per batch
+                for t in ts[i:i + 64]: t.start()
+                for t in ts[i:i + 64]: t.join()
+                if found:
+                    return self._use(found[0])
+
+    def _use(self, url):
+        # name lookups of aquasync.local can take seconds on Windows: resolve once, then use the IP
+        try:
+            host = urllib.parse.urlparse(url).hostname
+            ip = socket.gethostbyname(host)
+            if ip != host:
+                url = url.replace(host, ip, 1)
+        except OSError:
+            pass
+        print(f"ESP32 found at {url}", flush=True)
+        self.url = url; self.status["url"] = url; self.misses = 0
 
     def send(self, params, note):
         self.q.put((params, note))
@@ -138,6 +178,9 @@ class ESP32Link:
                         s["last_msg"] = "ESP32: " + m
             else:
                 self.status["reachable"] = False
+                self.misses += 1
+                if self.misses in (2, 10) or self.misses % 30 == 0:   # look elsewhere now and then
+                    self._find()
             time.sleep(2)
 
 
@@ -328,9 +371,9 @@ class Handler(BaseHTTPRequestHandler):
     do_POST = _route
 
 
-def esp32_answers(url):
+def esp32_answers(url, timeout=2):
     try:
-        with urllib.request.urlopen(url.rstrip("/") + "/api/state", timeout=2) as r:
+        with urllib.request.urlopen(url.rstrip("/") + "/api/state", timeout=timeout) as r:
             return "ph" in json.loads(r.read().decode())
     except Exception:
         return False

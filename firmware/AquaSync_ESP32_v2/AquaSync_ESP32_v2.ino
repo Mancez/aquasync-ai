@@ -25,7 +25,7 @@
      - Aerator speed follows turbidity: dirty = fast, clear = slow
      - Fault detection: 3 pulses with no pH response = stop + alarm
      - Safety: emergency stop, hourly dose limit, sensor checks
-     - No turbidity signal: aerator holds a safe fixed 60%
+     - No turbidity signal: aerator holds a safe fixed 90%
 
    Libraries: NONE to install. Uses only the ESP32 core
               (WiFi, WebServer, ESPmDNS, Preferences, HTTPClient).
@@ -80,7 +80,7 @@ const float GAIN_START         = 0.30;
 const float MIN_RESPONSE_PH    = 0.05;
 const int   NO_RESPONSE_LIMIT  = 3;
 const float MAX_PUMP_S_PER_HR  = 90.0;
-const int   AER_MIN_PCT        = 30;
+const int   AER_MIN_PCT        = 80;   // pump only starts at 75% or more (tested 16 Dec)
 const int   AER_MAX_PCT        = 100;
 const float MANUAL_DOSE_MAX_S  = 3.0;
 
@@ -309,7 +309,7 @@ function makeDetector(onRaise){const act={};let legalSince=0;
  return {check(s,t){upd('estop',s.estop,t,'crit','Emergency stop pressed');
   upd('probe',s.sensorFault,t,'crit','pH probe fault: dosing blocked');
   upd('fault',s.fault&&!s.sensorFault,t,'crit','FAULT: '+(s.faultMsg||'controller fault'));
-  upd('turb',!!s.turbFault,t,'warn','Turbidity sensor lost: aerator fixed at 60%');
+  upd('turb',!!s.turbFault,t,'warn','Turbidity sensor lost: aerator fixed at 90%');
   const out=!s.sensorFault&&(s.ph<LEGAL_LO||s.ph>LEGAL_HI);if(out){if(!legalSince)legalSince=t}else legalSince=0;
   upd('legal',out&&t-legalSince>=LEGAL_HOLD,t,'warn','Tank pH '+s.ph.toFixed(1)+' outside legal limit (5.5–9.0) for over 1 min');},active:()=>Object.values(act)}}
 
@@ -536,7 +536,7 @@ String statusText() {
   if (sensorFault) return "FAULT: check pH probe";
   if (fault)       return "FAULT: " + faultMsg;
   if (!autoMode)   return manualPulse ? String("Manual ") + (activePump == PUMP_ACID ? "acid" : "base") + " dose" : "Manual mode";
-  if (turbFault && state == ST_IDLE) return "Check turbidity wiring (aerator fixed 60%)";
+  if (turbFault && state == ST_IDLE) return "Check turbidity wiring (aerator fixed 90%)";
   if (state == ST_DOSING) return String(activePump == PUMP_ACID ? "Dosing acid " : "Dosing base ") + String(pulseLenS, 1) + " s";
   if (state == ST_MIXING) return "Mixing, checking response";
   if (phNow < phLow)  return "pH low";
@@ -598,7 +598,7 @@ void controlTick() {
 
   // aerator
   if (eStop) aerPwm = 0;
-  else if (autoMode && turbFault) aerPwm = map(60, 0, 100, 0, 255);   // safe fixed 60%
+  else if (autoMode && turbFault) aerPwm = map(90, 0, 100, 0, 255);   // safe fixed 90% (pump needs 75%+ to start)
   else if (autoMode) aerPwm = map(AER_MIN_PCT + (int)((AER_MAX_PCT - AER_MIN_PCT) * turbLoadPct / 100.0), 0, 100, 0, 255);
   else aerPwm = map(manualPct, 0, 100, 0, 255);
   analogWrite(PIN_AER, aerPwm);
@@ -808,7 +808,7 @@ void checkAlarms() {
   if (eStop && !aWasStop)            queuePush("AquaSync ALARM", "Emergency stop pressed.", 5);
   if (sensorFault && !aWasSensor)    queuePush("AquaSync ALARM", "pH probe fault: dosing blocked. Check the probe and board.", 5);
   if (fault && !aWasFault)           queuePush("AquaSync ALARM", "FAULT: " + faultMsg, 5);
-  if (turbFault && !aWasTurb)        queuePush("AquaSync warning", "Turbidity sensor lost: aerator fixed at 60%.", 4);
+  if (turbFault && !aWasTurb)        queuePush("AquaSync warning", "Turbidity sensor lost: aerator fixed at 90%.", 4);
   if (legal && !aWasLegal)           queuePush("AquaSync warning", "Tank pH " + String(phNow, 1) + " outside legal limit (5.5-9.0) for over 1 min.", 4);
   aWasStop = eStop; aWasSensor = sensorFault; aWasFault = fault; aWasTurb = turbFault; aWasLegal = legal;
 }
