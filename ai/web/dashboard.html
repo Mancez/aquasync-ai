@@ -399,7 +399,7 @@ document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.datas
 // ---------- controls ----------
 async function cmd(q){try{const s=await api('/api/cmd?'+q);if(s&&s.ph!==undefined){S=s;render(s)}setTimeout(loadLog,150)}catch(e){alertBox('Command failed. Is the laptop server still running?')}}
 function alertBox(m){const d=document.createElement('div');d.className='flt';d.textContent=m;$('log').prepend(d)}
-$('bAuto').onclick=()=>cmd('mode=auto');$('bMan').onclick=()=>cmd('mode=manual');$('bAck').onclick=()=>cmd('ack=1');
+$('bAuto').onclick=()=>cmd('mode=auto');$('bMan').onclick=()=>cmd('mode=manual&aer='+$('aerSl').value);   // send the slider speed too, so the aerator starts at once$('bAck').onclick=()=>cmd('ack=1');
 $('dA1').onclick=()=>cmd('dose=acid&s=1');$('dB1').onclick=()=>cmd('dose=base&s=1');
 $('aerSl').oninput=e=>{$('aerSlV').textContent=e.target.value+'%'};$('aerSl').onchange=e=>cmd('aer='+e.target.value);
 $('bSet').onclick=()=>{const lo=+$('lo').value,hi=+$('hi').value;if(!(lo>=4&&hi<=10&&hi-lo>=0.5)){alertBox('Limits must be 4.0–10.0 and at least 0.5 apart.');return}cmd('low='+lo.toFixed(1)+'&high='+hi.toFixed(1))};
