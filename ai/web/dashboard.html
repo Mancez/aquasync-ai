@@ -172,7 +172,7 @@ details.rev .rkv{margin-top:8px}.watch{font-size:12.5px;color:var(--mut);margin-
  <section class="card c4"><p class="lab mono">Demo scenarios</p>
   <p class="note" id="scNote">Trigger a real-world problem and watch the controller and the AI react.</p>
   <div class="ctrls"><button class="small" id="testBtn">Test mode</button></div>
-  <div class="ctrls"><button class="small" data-sc="drift" style="border-color:var(--cyan)">Slow acid leak (AI-only)</button><button class="small" data-sc="spill">Strong acid spill</button><button class="small" data-sc="empty">Base tank runs empty</button><button class="small" data-sc="probe">pH probe failure</button><button class="small" data-sc="refill">Refill tank &amp; reset</button></div></section>
+  <div class="ctrls"><button class="small" data-sc="drift" style="border-color:var(--cyan)">Slow acid leak (AI-only)</button><button class="small" data-sc="spill">Strong acid spill</button><button class="small" data-sc="alkali">Strong alkaline batch</button><button class="small" data-sc="empty">Base tank runs empty</button><button class="small" data-sc="probe">pH probe failure</button><button class="small" data-sc="refill">Refill tank &amp; reset</button></div></section>
 
  <section class="card c8"><p class="lab mono">Alarm history · current alarms</p><div id="alist" class="alist mono"></div></section>
  <section class="card c4"><p class="lab mono">Phone alerts<span class="obj">③ SUPPORT ENGINEERING DECISIONS</span></p>
@@ -394,7 +394,7 @@ $('pushTest').onclick=async()=>{const was=pushOn;pushOn=true;const ok=await push
 $('notifOn').onclick=async()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(!('Notification' in window)){$('pushStat').textContent='This browser cannot show notifications. Use the ntfy app instead.';return}const p=await Notification.requestPermission();$('pushStat').textContent=p==='granted'?'This screen will show alarm pop-ups and beep.':'Pop-ups were not allowed on this screen.'};
 $('testBtn').onclick=()=>{if(SRC==='live')cmd('test='+(S&&S.test?0:1))};
 document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{if(SRC==='live')cmd('cal='+b.dataset.cal)});
-document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc,map={spill:'acid',empty:'empty',refill:'refill',probe:'probe',drift:'drift'};if(map[k])cmd('sim='+map[k])});
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc,map={spill:'acid',alkali:'alkali',empty:'empty',refill:'refill',probe:'probe',drift:'drift'};if(map[k])cmd('sim='+map[k])});
 
 // ---------- controls ----------
 async function cmd(q){try{const s=await api('/api/cmd?'+q);if(s&&s.ph!==undefined){S=s;render(s)}setTimeout(loadLog,150)}catch(e){alertBox('Command failed. Is the laptop server still running?')}}
