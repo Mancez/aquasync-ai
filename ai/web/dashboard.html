@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AquaSync AI · Control Dashboard</title>
 <style>
-:root{--bg:#071722;--panel:#0B2533;--line:rgba(127,179,196,.22);--ink:#EAF4F8;--mut:#86A6B4;--mint:#5FE0BC;--cyan:#3BC4E8;--amb:#F2B45A;--red:#F0605A}
+:root{--obj:#B9A6FF;--bg:#071722;--panel:#0B2533;--line:rgba(127,179,196,.22);--ink:#EAF4F8;--mut:#86A6B4;--mint:#5FE0BC;--cyan:#3BC4E8;--amb:#F2B45A;--red:#F0605A}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
 body{background-image:linear-gradient(rgba(95,224,188,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(95,224,188,.03) 1px,transparent 1px);background-size:40px 40px}
@@ -22,6 +22,9 @@ main{padding:18px 22px 28px;display:grid;grid-template-columns:repeat(12,1fr);ga
 .unit{font-size:16px;color:var(--mut);font-weight:600;margin-left:6px}
 .c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
 .status{font-size:22px;font-weight:700;margin-top:8px}
+.obj{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:6px;border:1px solid rgba(185,166,255,.45);color:var(--obj);font-size:11px;letter-spacing:.06em;vertical-align:1px}
+#objBar{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;margin:14px 22px 0;padding:10px 14px;border:1px solid rgba(185,166,255,.3);border-radius:10px;font-size:13px;color:var(--mut)}
+#objBar b{color:var(--obj);margin-right:6px}#objBar .t{color:var(--ink);font-weight:700;letter-spacing:.08em;font-size:11.5px}
 .ok{color:var(--mint)}.warn{color:var(--amb)}.bad{color:var(--red)}
 .scale{position:relative;height:12px;border-radius:6px;margin-top:14px;background:linear-gradient(90deg,#E5484D,#F2994A 22%,#F2C94C 38%,#46E0B5 50%,#3BA3D9 66%,#5B5BD6 82%,#8E4EC6)}
 .band{position:absolute;top:-4px;height:20px;border:2px solid #fff;border-radius:6px}
@@ -109,6 +112,7 @@ details.rev .rkv{margin-top:8px}.watch{font-size:12.5px;color:var(--mut);margin-
  <div class="hr mono"><span class="clk" id="clk">--:--:--</span><span class="pill ai" id="aiPill"><i></i><span id="aiPillT">AI · STARTING</span></span><span class="pill" id="conn"><i></i><span id="connT">CONNECTING</span></span></div>
 </header>
 <div id="banner" class="mono"></div>
+<div id="objBar" class="mono"><span class="t">PROJECT OBJECTIVES</span><span><b>①</b>Automate pH control</span><span><b>②</b>Detect abnormal treatment behaviour</span><span><b>③</b>Support engineering decisions</span></div>
 <div id="aiBar" class="mono"><span style="font-size:18px">◆</span><div><b id="aiBarT">AI INSIGHT</b><div id="aiBarM"></div></div><span class="sp"></span></div>
 <div id="alarmBar" class="mono"><span style="font-size:20px">⚠</span><div><b id="abT">ALARM</b><div id="abM"></div></div><span class="sp"></span><button class="small" id="abMute">Silence</button></div>
 <main>
@@ -120,29 +124,29 @@ details.rev .rkv{margin-top:8px}.watch{font-size:12.5px;color:var(--mut);margin-
   <div class="bar"><div id="turbBar" style="width:0"></div></div><p class="sub mono" id="turbMv">sensor -- mV</p>
   <p class="lab mono" style="margin-top:16px">Aerator speed</p><p class="big" style="font-size:40px"><span id="aer">--</span><span class="unit">%</span></p>
   <div class="bar"><div id="aerBar" style="width:0;background:var(--mint)"></div></div></section>
- <section class="card c4"><p class="lab mono">Dosing pumps</p>
+ <section class="card c4"><p class="lab mono">Dosing pumps<span class="obj">① AUTOMATE pH CONTROL</span></p>
   <div class="pumps"><div class="pump" id="pA"><b>Acid</b><span class="dot"></span></div><div class="pump" id="pB"><b>Base</b><span class="dot"></span></div></div>
   <div class="kv mono"><span>Acid dosed</span><span id="acidMl">-- mL</span><span>Base dosed</span><span id="baseMl">-- mL</span><span>Pump time this hour</span><span id="pumpS">-- / 90 s</span></div>
   <div class="bar"><div id="budget" style="width:0;background:var(--amb)"></div></div></section>
 
  <!-- ================= AI LAYER ================= -->
- <section class="card c8 ai"><div class="hhead"><p class="lab mono">AI anomaly detection · live<span class="aitag">MACHINE LEARNING</span></p><span class="mono" style="font-size:12px;color:var(--mut)" id="aiModel">model loading</span></div>
+ <section class="card c8 ai"><div class="hhead"><p class="lab mono">AI anomaly detection · live<span class="aitag">MACHINE LEARNING</span><span class="obj">② DETECT ABNORMAL BEHAVIOUR</span></p><span class="mono" style="font-size:12px;color:var(--mut)" id="aiModel">model loading</span></div>
   <canvas id="aichart" width="1200" height="290"></canvas>
   <div class="legend mono"><span><i style="background:#3BC4E8"></i>AI anomaly index</span><span><i style="background:rgba(59,196,232,.25)"></i>AI flagged</span><span><i style="background:#F2B45A"></i>your current alarms</span><span><i style="background:transparent;border-top:2px dashed #F0605A;height:0"></i>AI threshold</span></div>
   <div class="drivers mono" id="drivers">The AI watches 9 behaviour features every second and compares them with the normal operation it learned.</div></section>
- <section class="card c4 ai"><p class="lab mono">AI vs your current alarms<span class="aitag">PROOF</span></p>
+ <section class="card c4 ai"><p class="lab mono">AI vs your current alarms<span class="aitag">PROOF</span><span class="obj">② DETECT ABNORMAL BEHAVIOUR</span></p>
   <div class="verdict mono"><div class="vbox" id="vAI"><span class="lab">AI</span><b id="vAIt">--</b><span class="sub" id="vAIs"></span></div><div class="vbox" id="vRule"><span class="lab">Current alarms</span><b id="vRuleT">--</b><span class="sub">probe · fault · legal 60 s</span></div></div>
   <div class="situ" id="situ">Waiting for data.</div>
   <div class="stats mono"><div class="stat"><span class="lab">AI only</span><b id="cAIonly">0</b></div><div class="stat"><span class="lab">Caught by both</span><b id="cBoth">0</b></div><div class="stat"><span class="lab">AI earlier by</span><b id="cLead">--</b></div><div class="stat"><span class="lab">Missed by AI</span><b id="cMissed">0</b></div></div>
   <div class="row"><button class="small" id="aiLearn">Teach normal (re-train)</button><button class="small" id="aiReset">Clear AI history</button></div>
   <p class="note" id="aiNote">"Teach normal" re-trains the AI on the last few minutes, if you confirm they were normal operation.</p></section>
- <section class="card c12 ai"><div class="hhead"><p class="lab mono">AI engineer recommendations<span class="aitag">OBSERVATION · EVIDENCE · CAUSE · CHECK</span></p><span class="mono" style="font-size:12px;color:var(--mut)" id="recCount"></span></div>
+ <section class="card c12 ai"><div class="hhead"><p class="lab mono">AI engineer recommendations<span class="obj">③ SUPPORT ENGINEERING DECISIONS</span><span class="aitag">OBSERVATION · EVIDENCE · CAUSE · CHECK</span></p><span class="mono" style="font-size:12px;color:var(--mut)" id="recCount"></span></div>
   <div class="recs" id="recs"><div class="note">No anomalies yet. Try a demo scenario below; "Slow acid leak" is the one your current alarms cannot see.</div></div></section>
- <section class="card c12 ai" id="evCard"><div class="hhead"><p class="lab mono">AI tested on real-world data<span class="aitag">OFFLINE EVALUATION · REAL DATASETS</span></p><span class="mono" style="font-size:12px;color:var(--mut)">same numbers as the poster</span></div>
+ <section class="card c12 ai" id="evCard"><div class="hhead"><p class="lab mono">AI tested on real-world data<span class="obj">② + ③ EVIDENCE</span><span class="aitag">OFFLINE EVALUATION · REAL DATASETS</span></p><span class="mono" style="font-size:12px;color:var(--mut)">same numbers as the poster</span></div>
   <div class="ev" id="ev"><div class="note">Loading results…</div></div></section>
 
- <section class="card c8"><p class="lab mono">pH over time · safe band shaded</p><canvas id="chart" width="1200" height="320"></canvas></section>
- <section class="card c4"><p class="lab mono">Prototype hardware · ESP32</p>
+ <section class="card c8"><p class="lab mono">pH over time · safe band shaded · dose marks<span class="obj">① AUTOMATE pH CONTROL</span></p><canvas id="chart" width="1200" height="320"></canvas></section>
+ <section class="card c4"><p class="lab mono">Prototype hardware · ESP32<span class="obj">① AUTOMATE pH CONTROL</span></p>
   <div class="hwstate mono"><span class="dot" id="hwDot"></span><span id="hwT">--</span></div>
   <div class="pumps"><div class="pump" id="hwA"><b>Real acid pump</b><span class="dot"></span></div><div class="pump" id="hwB"><b>Real base pump</b><span class="dot"></span></div></div>
   <div class="kv mono"><span>Real aerator</span><span id="hwAer">--</span><span>Commands sent</span><span id="hwN">--</span><span>Last command</span><span id="hwLast" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">--</span><span>ESP32 dose budget</span><span id="hwBud">--</span></div>
@@ -155,7 +159,7 @@ details.rev .rkv{margin-top:8px}.watch{font-size:12.5px;color:var(--mut);margin-
   <div class="row"><label style="width:70px">Aerator</label><input type="range" id="aerSl" min="0" max="100" value="50"><span class="mono" id="aerSlV">50%</span></div>
   <div class="row"><label>pH low</label><input type="number" id="lo" step="0.1" min="4" max="7"><label>high</label><input type="number" id="hi" step="0.1" min="7" max="10"><button id="bSet" class="small">Save</button></div>
   <div class="row" style="margin-top:16px"><button class="estop" id="bStop">EMERGENCY STOP</button></div></section>
- <section class="card c4"><p class="lab mono">Adaptive dosing · learned gain</p>
+ <section class="card c4"><p class="lab mono">Adaptive dosing · learned gain<span class="obj">① AUTOMATE pH CONTROL</span></p>
   <div class="kv mono"><span>Learned gain</span><span id="gain">--</span><span>Last pulse</span><span id="lastP">--</span><span>Next pulse (predicted)</span><span id="nextP">--</span><span>No-response count</span><span id="noResp">--</span><span>Controller state</span><span id="cstate">--</span></div>
   <p class="sub">After every pulse the controller measures how far pH moved and updates its gain (pH per second of pumping), so the next pulse lands in the band without overshooting. This runs on the ESP32 and is separate from the AI layer above.</p></section>
  <section class="card c4"><p class="lab mono">Event log</p><div id="log" class="mono"></div></section>
@@ -168,10 +172,10 @@ details.rev .rkv{margin-top:8px}.watch{font-size:12.5px;color:var(--mut);margin-
  <section class="card c4"><p class="lab mono">Demo scenarios</p>
   <p class="note" id="scNote">Trigger a real-world problem and watch the controller and the AI react.</p>
   <div class="ctrls"><button class="small" id="testBtn">Test mode</button></div>
-  <div class="ctrls"><button class="small" data-sc="drift" style="border-color:var(--cyan)">Slow acid leak (AI-only)</button><button class="small" data-sc="spill">Strong acid spill</button><button class="small" data-sc="empty">Base tank runs empty</button><button class="small" data-sc="probe">pH probe failure</button><button class="small" data-sc="refill">Refill tank &amp; reset</button></div></section>
+  <div class="ctrls"><button class="small" data-sc="drift" style="border-color:var(--cyan)">Slow acid leak (AI-only)</button><button class="small" data-sc="spill">Strong acid spill</button><button class="small" data-sc="alkali">Strong alkaline batch</button><button class="small" data-sc="empty">Base tank runs empty</button><button class="small" data-sc="probe">pH probe failure</button><button class="small" data-sc="refill">Refill tank &amp; reset</button></div></section>
 
  <section class="card c8"><p class="lab mono">Alarm history · current alarms</p><div id="alist" class="alist mono"></div></section>
- <section class="card c4"><p class="lab mono">Phone alerts</p>
+ <section class="card c4"><p class="lab mono">Phone alerts<span class="obj">③ SUPPORT ENGINEERING DECISIONS</span></p>
   <label class="tog" style="margin-top:12px"><input type="checkbox" id="pushOn"> Send alarms and AI insights to my phone (ntfy)</label>
   <div class="row"><input type="text" id="topic" class="mono" spellcheck="false" aria-label="ntfy topic"><button class="small" id="topicNew">New</button></div>
   <div class="row"><button class="small" id="pushTest">Send test alert</button><button class="small" id="notifOn">Alerts on this screen</button></div>
@@ -231,9 +235,10 @@ function liveCtl(){const sim=SRC!=='live',t=!!(S&&S.test);
  const calOk=SRC==='live'&&!t;document.querySelectorAll('[data-cal]').forEach(b=>b.disabled=!calOk);
  if(S&&calOk){const st=S.mvSpan;$('cMv').textContent=(S.mvAvg??'--')+' mV';$('cStab').textContent=(S.mvN<25)?'collecting':st<=8?'STABLE':'settling ('+st+' mV)';$('cStab').style.color=(S.mvN>=25&&st<=8)?'var(--mint)':'var(--amb)';$('c7').textContent=(S.cal686??'--')+' mV';$('c4').textContent=(S.cal401??'--')+' mV';const g=Math.abs((S.cal401||0)-(S.cal686||0));$('cGap').textContent=g+' mV';$('cGap').style.color=(g>=100&&g<=700)?'var(--mint)':'var(--amb)'}
  else if(sim){['cMv','cStab','c7','c4','cGap'].forEach(i=>$(i).textContent='--');$('calNote').textContent='Calibration runs on the ESP32 itself (open 192.168.4.1 while joined to the AquaSync-AI Wi-Fi). The pH probe is offline, so pH is simulated in this mode.'}}
+let prevMl=null;
 async function poll(){try{const s=await api('/api/state');fails=0;if(mode==='off')mode='live';
  if(mode==='connecting'){mode='live';SRC=s.source||'live';HK='aqs_hist_'+SRC;AK='aqs_alm_'+SRC;H=LS.get(HK,[]).filter(x=>Date.now()-x.t<KEEP_MS);ALM=LS.get(AK,[]).filter(x=>Date.now()-x.t<KEEP_MS);try{const h=await api('/api/history');hist=(h.ph||[]).map(v=>({ph:v>0?v:null}))}catch(e){}}
- S=s;setConn(mode);boot=Date.now()-s.uptime*1000;render(s);renderHW(s.hw);hist.push({ph:s.sensorFault?null:s.ph});if(hist.length>300)hist.shift();draw();
+ S=s;setConn(mode);boot=Date.now()-s.uptime*1000;render(s);renderHW(s.hw);const dA=s.acid||(prevMl&&s.acidMl>prevMl.a),dB=s.base||(prevMl&&s.baseMl>prevMl.b);prevMl={a:s.acidMl,b:s.baseMl};hist.push({ph:s.sensorFault?null:s.ph,d:dA?'a':dB?'b':null});if(hist.length>300)hist.shift();draw();
  const now=Date.now();DET.check(s,now);
  if(now-lastSample>=SAMPLE_MS){lastSample=now;H.push(sample(s,now));while(H.length&&now-H[0].t>KEEP_MS)H.shift();LS.set(HK,H);LS.set(AK,ALM.slice(-300));drawH()}
  renderAlarms();if(s.logId>logId)loadLog()}
@@ -272,6 +277,8 @@ function draw(){const c=$('chart'),x=c.getContext('2d'),W=c.width,Hh=c.height,L=
  for(let p=0;p<=14;p+=2){x.strokeStyle='rgba(127,179,196,.12)';x.beginPath();x.moveTo(L,Y(p));x.lineTo(W-R,Y(p));x.stroke();x.fillText(p,12,Y(p)+5)}
  if(S){x.fillStyle='rgba(95,224,188,.14)';x.fillRect(L,Y(S.phHigh),W-L-R,Y(S.phLow)-Y(S.phHigh));x.strokeStyle='rgba(95,224,188,.6)';x.setLineDash([6,5]);x.strokeRect(L,Y(S.phHigh),W-L-R,Y(S.phLow)-Y(S.phHigh));x.setLineDash([])}
  if(hist.length>1){const off=300-hist.length;x.strokeStyle='#EAF4F8';x.lineWidth=2.5;x.beginPath();let pen=false;hist.forEach((h,i)=>{if(h.ph===null){pen=false;return}const px=X(i+off),py=Y(h.ph);pen?x.lineTo(px,py):x.moveTo(px,py);pen=true});x.stroke();x.lineWidth=1;const lst=hist[hist.length-1];if(lst.ph!==null){x.fillStyle='#5FE0BC';x.beginPath();x.arc(X(299),Y(lst.ph),5,0,7);x.fill()}}
+ if(hist.length){const off=300-hist.length;hist.forEach((h,i)=>{if(!h.d)return;const px=X(i+off),py=Hh-B-2;x.fillStyle=h.d==='a'?'#F2B45A':'#3BC4E8';x.beginPath();x.moveTo(px,py-12);x.lineTo(px-5,py);x.lineTo(px+5,py);x.closePath();x.fill()})}
+ x.font='13px ui-monospace,monospace';x.fillStyle='#F2B45A';x.fillText('▲ acid dose',L+8,Hh-6);x.fillStyle='#3BC4E8';x.fillText('▲ base dose',L+120,Hh-6);
  x.fillStyle='#86A6B4';x.fillText('last 5 min',W-R-90,Hh-6)}
 
 // ---------- AI layer ----------
@@ -310,7 +317,7 @@ function renderRecs(){const all=(AI.episodes||[]),box=$('recs');
   const badge=e.caught_by_rules?(e.lead_s>0?'⚡ AI '+e.lead_s+' s BEFORE CURRENT ALARM':'ALSO CAUGHT BY CURRENT ALARM'):'⚡ AI ONLY · CURRENT ALARMS SILENT';
   return '<div class="rec '+cls+(e.open?' open':'')+'"><div class="rtop"><span class="badge '+cls+'">'+badge+'</span><span class="mono" style="font-size:12px;color:var(--mut)">'+(e.open?'<span class="badge live">LIVE</span> ':'')+fmtT(e.start*1000)+'</span></div>'
   +'<div class="cause">'+esc(r.cause||'Analysing…')+'</div>'
-  +(r.cause?'<div class="rsum">'+esc(r.summary||'')+'</div><div class="ract"><b>➜</b>'+esc((r.step||'').split('. ')[0].replace(/\.$/,''))+'.</div>'
+  +(r.cause?'<div class="rsum">'+esc(r.summary||'')+'</div><div class="ract"><b>➜</b>'+esc(r.action||((r.step||'').split('. ')[0].replace(/\.$/,'')+'.'))+'</div>'
    +'<details class="rev"><summary>Show AI evidence</summary><div class="rkv"><span>Observation</span><span>'+esc(r.observation)+'</span><span>Evidence</span><span>'+esc(r.evidence)+'</span><span>Full check</span><span>'+esc(r.step)+'</span><span>Written by</span><span>'+esc(r.source)+'</span><span>Duration</span><span>'+dur(e)+' s</span></div></details>':'')+'</div>'};
  box.innerHTML=clear.slice(0,2).map(card).join('')
   +(clear.length>2?'<div class="watch">+ '+(clear.length-2)+' earlier event(s) in the alarm history</div>':'')
@@ -377,14 +384,17 @@ $('clrH').onclick=()=>{H=[];ALM=ALM.filter(a=>!a.cleared);LS.set(HK,[]);LS.set(A
 // ---------- phone alert settings ----------
 function showTopic(){$('topic').value=topic;$('topicLink').href='https://ntfy.sh/'+encodeURIComponent(topic);$('topicLink').textContent='ntfy.sh/'+topic;$('pushOn').checked=pushOn}
 showTopic();$('pushStat').textContent=pushOn?'Phone alerts ON → ntfy.sh/'+topic:'Phone alerts are OFF on this browser.';
+// the laptop's local_settings.json sets the phone topic once for every browser (alerts on unless switched off here)
+api('/api/settings').then(st=>{if(st&&st.ntfy_topic){topic=st.ntfy_topic;LS.set('aqs_topic',topic);pushOn=LS.get('aqs_push_set',false)?pushOn:st.push_default;showTopic();
+ $('pushStat').textContent=pushOn?'Phone alerts ON → ntfy.sh/'+topic:'Phone alerts are OFF on this browser.'}}).catch(()=>{});
 $('topic').onchange=e=>{const v=e.target.value.trim().replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);if(v.length>=6){topic=v;LS.set('aqs_topic',topic)}showTopic()};
 $('topicNew').onclick=()=>{topic='aquasync-'+Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,8);LS.set('aqs_topic',topic);showTopic()};
-$('pushOn').onchange=e=>{pushOn=e.target.checked;LS.set('aqs_push',pushOn);$('pushStat').textContent=pushOn?'Phone alerts on. Alarms and AI insights go to ntfy.sh/'+topic+'.':'Phone alerts off.'};
+$('pushOn').onchange=e=>{pushOn=e.target.checked;LS.set('aqs_push',pushOn);LS.set('aqs_push_set',true);$('pushStat').textContent=pushOn?'Phone alerts on. Alarms and AI insights go to ntfy.sh/'+topic+'.':'Phone alerts off.'};
 $('pushTest').onclick=async()=>{const was=pushOn;pushOn=true;const ok=await pushPhone('AquaSync test alert','If you can read this, alarms will reach your phone. pH now '+(S?S.ph.toFixed(2):'--')+'.',3,['white_check_mark']);pushOn=was;if(ok)$('pushStat').textContent='Test sent to ntfy.sh/'+topic+' at '+fmtT(Date.now())+'. Check your phone.'};
 $('notifOn').onclick=async()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}if(!('Notification' in window)){$('pushStat').textContent='This browser cannot show notifications. Use the ntfy app instead.';return}const p=await Notification.requestPermission();$('pushStat').textContent=p==='granted'?'This screen will show alarm pop-ups and beep.':'Pop-ups were not allowed on this screen.'};
 $('testBtn').onclick=()=>{if(SRC==='live')cmd('test='+(S&&S.test?0:1))};
 document.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{if(SRC==='live')cmd('cal='+b.dataset.cal)});
-document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc,map={spill:'acid',empty:'empty',refill:'refill',probe:'probe',drift:'drift'};if(map[k])cmd('sim='+map[k])});
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{const k=b.dataset.sc,map={spill:'acid',alkali:'alkali',empty:'empty',refill:'refill',probe:'probe',drift:'drift'};if(map[k])cmd('sim='+map[k])});
 
 // ---------- controls ----------
 async function cmd(q){try{const s=await api('/api/cmd?'+q);if(s&&s.ph!==undefined){S=s;render(s)}setTimeout(loadLog,150)}catch(e){alertBox('Command failed. Is the laptop server still running?')}}

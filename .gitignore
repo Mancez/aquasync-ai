@@ -26,3 +26,6 @@ ai/launcher_log.txt
 # analysis: downloaded datasets and per-row outputs stay local
 ai/analysis/data/
 ai/analysis/output/
+
+# private per-laptop settings (ntfy topic)
+ai/local_settings.json

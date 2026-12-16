@@ -42,6 +42,19 @@ DASHBOARD = os.path.join(HERE, "web", "dashboard.html")
 EVIDENCE_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evidence")
 
 
+SETTINGS_FILE = os.path.join(HERE, "local_settings.json")   # stays on this laptop (git-ignored)
+
+
+def load_settings():
+    """Private per-laptop settings, e.g. {"ntfy_topic": "..."}; missing file = defaults."""
+    try:
+        with open(SETTINGS_FILE, encoding="utf-8") as f:
+            d = json.load(f)
+        return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
 def load_evidence():
     """Offline results on public real-world datasets (made by analysis/*.py). Read-only."""
     def rd(name):
@@ -286,6 +299,10 @@ class Handler(BaseHTTPRequestHandler):
         elif p == "/api/ai/learn":
             ok, msg = APP.ai.learn_normal()
             self._json({"ok": ok, "msg": msg})
+        elif p == "/api/settings":
+            st = load_settings()
+            self._json({"ntfy_topic": st.get("ntfy_topic") or None,
+                        "push_default": bool(st.get("push_default", True))})
         elif p == "/api/evidence":
             self._json(load_evidence())
         elif p.startswith("/evidence/") and p.endswith(".png"):
